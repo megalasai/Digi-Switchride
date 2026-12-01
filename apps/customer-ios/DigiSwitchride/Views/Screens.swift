@@ -198,14 +198,21 @@ struct PlanView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    Text("You can view plans here. Only your operator can assign or change your plan.")
+                        .font(.subheadline)
+                        .foregroundStyle(AppColors.textSecondary)
                     ForEach(plans?.items ?? []) { plan in
                         let current = plan.id == plans?.currentPlanId
                         VStack(alignment: .leading, spacing: 6) {
                             Text(plan.name).font(.headline)
                             Text("₹\(Int(plan.charges)) · \(plan.durationDays) days · \(plan.billingFrequency)")
                             if let terms = plan.terms { Text(terms).font(.caption).foregroundStyle(AppColors.textSecondary) }
-                            if current { StatusBadge(label: "Current") }
-                            else { Button("Select this plan") { Task { _ = try? await APIService.shared.changePlan(id: plan.id); await load() } } }
+                            if current {
+                                StatusBadge(label: "Current")
+                                Text("Your operator assigned this plan. Riders cannot change it.")
+                                    .font(.caption)
+                                    .foregroundStyle(AppColors.textSecondary)
+                            }
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Customer, CustomerDocument } from '../schemas/customer.schema';
@@ -234,8 +234,8 @@ export class RiderAppService {
     };
   }
 
-  changePlan(riderId: string, rentalPlanId: string) {
-    return this.riders.assignPlan(riderId, rentalPlanId);
+  changePlan(_riderId: string, _rentalPlanId: string) {
+    throw new ForbiddenException('Riders can view their rental plan but cannot change it. Ask your operator to assign a plan.');
   }
 
   agreements(riderId: string) {

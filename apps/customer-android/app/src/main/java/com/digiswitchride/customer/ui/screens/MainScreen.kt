@@ -243,6 +243,7 @@ private fun PlanTab(vm: RiderAppViewModel) {
     LaunchedEffect(Unit) { vm.refreshPlans() }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("Rental plans", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item { Text("You can view plans here. Only your operator can assign or change your plan.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (ui.loading && plans == null) {
             item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         } else if (plans?.items.isNullOrEmpty()) {
@@ -263,8 +264,8 @@ private fun PlanTab(vm: RiderAppViewModel) {
                         Text("${formatInr(plan.charges)} · ${plan.durationDays} days · ${plan.billingFrequency}")
                         plan.eligibility?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         plan.terms?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        if (!current) {
-                            Button(onClick = { vm.changePlan(plan.id) }, modifier = Modifier.fillMaxWidth()) { Text("Select this plan") }
+                        if (current) {
+                            Text("Your operator assigned this plan. Riders cannot change it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

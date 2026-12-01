@@ -61,6 +61,35 @@ export type AppNotificationDocument = HydratedDocument<AppNotification>;
 export const AppNotificationSchema = SchemaFactory.createForClass(AppNotification);
 AppNotificationSchema.plugin(tenantPlugin);
 
+@Schema({ timestamps: true, collection: 'admin_alerts' })
+export class AdminAlert {
+  @Prop({ required: true, enum: ['Breakdown', 'ServiceRequest'] })
+  kind!: string;
+
+  @Prop({ required: true, trim: true })
+  title!: string;
+
+  @Prop({ required: true, trim: true })
+  body!: string;
+
+  @Prop({ required: true, trim: true })
+  href!: string;
+
+  @Prop()
+  entityId?: string;
+
+  @Prop()
+  riderId?: string;
+
+  @Prop({ type: [String], default: [] })
+  readBy!: string[];
+}
+
+export type AdminAlertDocument = HydratedDocument<AdminAlert>;
+export const AdminAlertSchema = SchemaFactory.createForClass(AdminAlert);
+AdminAlertSchema.plugin(tenantPlugin);
+AdminAlertSchema.index({ createdAt: -1 });
+
 @Schema({ timestamps: true, collection: 'feedback' })
 export class Feedback {
   @Prop({ required: true, type: String })

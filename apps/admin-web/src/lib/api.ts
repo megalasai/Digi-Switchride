@@ -325,6 +325,9 @@ export const api = {
     request<ChargingStation>(`/admin/charging-stations/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteChargingStation: (id: string) =>
     request<{ deleted: boolean }>(`/admin/charging-stations/${id}`, { method: "DELETE" }),
+  opsAlerts: () => request<{ unreadCount: number; items: OpsAlert[] }>("/admin/alerts"),
+  markOpsAlertRead: (id: string) => request<OpsAlert>(`/admin/alerts/${id}/read`, { method: "POST" }),
+  markAllOpsAlertsRead: () => request<{ unreadCount: number; items: OpsAlert[] }>("/admin/alerts/read-all", { method: "POST" }),
   notifications: () => request<{ items: AppNotice[] }>("/admin/notifications"),
   sendNotification: (data: { title: string; body: string; audience: string }) =>
     request("/admin/notifications", { method: "POST", body: JSON.stringify(data) }),
@@ -1021,6 +1024,18 @@ export interface CreateChargingStation {
   operatingHours?: string;
   hubId?: string;
   tenantId?: string;
+}
+
+export interface OpsAlert {
+  id: string;
+  kind: "Breakdown" | "ServiceRequest" | string;
+  title: string;
+  body: string;
+  href: string;
+  entityId?: string | null;
+  riderId?: string | null;
+  read: boolean;
+  createdAt?: string | null;
 }
 
 export interface AppNotice {

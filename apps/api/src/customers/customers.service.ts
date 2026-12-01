@@ -147,7 +147,7 @@ export class KycService implements OnModuleInit {
     try {
       number = normalizeKycDocumentNumber(documentType, documentNumber);
     } catch (err) {
-      throw new BadRequestException(err instanceof Error ? err.message : 'Document number is required');
+      throw new BadRequestException(err instanceof Error ? err.message : `${documentType} number is required`);
     }
     const masked = documentType === 'Aadhaar' && number ? maskAadhaar(number) : number || undefined;
     const tenantId = (customer as { tenantId?: string }).tenantId;

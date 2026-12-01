@@ -186,6 +186,11 @@ fun KycScreen(onBack: () -> Unit, viewModel: KycViewModel = hiltViewModel()) {
             item {
                 PrimaryButton(text = "Submit for review", onClick = { viewModel.submitAll(onBack) }, loading = state.isLoading)
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Text(
+                    "Document numbers are asked only for the file you just photographed. Submit for review sends the documents already marked uploaded.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

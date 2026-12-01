@@ -251,13 +251,11 @@ class KycViewModel @Inject constructor(private val api: SwitchrideApi) : ViewMod
     }
 
     fun submitAll(onComplete: () -> Unit) {
-        val required = listOf("Aadhaar", "PAN", "DrivingLicence", "Selfie")
-        val missing = required.filter { it !in _state.value.uploaded }
-        if (missing.isNotEmpty()) {
-            _state.value = _state.value.copy(error = "Upload all documents: ${missing.joinToString(", ")}")
+        if (_state.value.uploaded.isEmpty()) {
+            _state.value = _state.value.copy(error = "Upload the documents you want to submit, then tap Submit for review.")
             return
         }
-        _state.value = _state.value.copy(submitted = true)
+        _state.value = _state.value.copy(submitted = true, error = null)
         onComplete()
     }
 }

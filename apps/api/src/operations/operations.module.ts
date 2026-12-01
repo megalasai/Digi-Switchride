@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { AuditModule } from '../audit/audit.module';
+import { EngagementModule } from '../engagement/engagement.module';
 import { Customer, CustomerSchema } from '../schemas/customer.schema';
 import { Vehicle, VehicleSchema } from '../schemas/fleet.schema';
 import {
@@ -29,6 +30,7 @@ import { OperationsService } from './operations.service';
   imports: [
     AuthModule,
     AuditModule,
+    EngagementModule,
     MongooseModule.forFeature([
       { name: Breakdown.name, schema: BreakdownSchema },
       { name: ServiceCentre.name, schema: ServiceCentreSchema },

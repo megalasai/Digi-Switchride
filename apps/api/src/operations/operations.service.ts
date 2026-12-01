@@ -20,6 +20,9 @@ import {
 } from '../schemas/operations.schema';
 import { normalizeIndiaPhone } from '../common/helpers';
 import { findByEitherId, removeByEitherId } from '../common/mongo-id';
+import { currentTenantId } from '../common/tenant-als';
+import { EngagementService } from '../engagement/engagement.service';
+import { WhatsAppService } from '../engagement/whatsapp.service';
 
 @Injectable()
 export class OperationsService {
@@ -32,6 +35,8 @@ export class OperationsService {
     @InjectModel(Customer.name) private customerModel: Model<CustomerDocument>,
     @InjectModel(Vehicle.name) private vehicleModel: Model<VehicleDocument>,
     private auditService: AuditService,
+    private engagement: EngagementService,
+    private whatsapp: WhatsAppService,
   ) {}
 
   async listBreakdowns(status?: string, riderId?: string) {
@@ -70,7 +75,9 @@ export class OperationsService {
       entityId: created._id.toString(),
       after: { riderId: data.riderId, vehicleId: data.vehicleId, issueType: data.issueType },
     });
-    return this.getBreakdown(created._id.toString());
+    const result = await this.getBreakdown(created._id.toString());
+    await this.notifyOps('Breakdown', rider, created._id.toString(), data.issueType, data.description);
+    return result;
     });
   }
 
@@ -186,6 +193,7 @@ export class OperationsService {
     const created = await runInWriteTenant(undefined, async () => this.requestModel.create({ ...data, status: 'Open' }));
     await this.auditService.record({ actor, action: 'serviceRequest.create', entityType: 'ServiceRequest', entityId: created._id.toString(), after: { riderId: data.riderId } });
     const [enriched] = await this.enrichRequests([created]);
+    await this.notifyOps('ServiceRequest', rider, created._id.toString(), data.category, data.description);
     return enriched;
   }
 
@@ -437,5 +445,36 @@ export class OperationsService {
       bookedCount: s.bookedCount,
       remaining: Math.max(0, s.capacity - s.bookedCount),
     };
+  }
+
+  private async notifyOps(
+    kind: 'Breakdown' | 'ServiceRequest',
+    rider: CustomerDocument,
+    entityId: string,
+    summary: string,
+    description: string,
+  ) {
+    const riderId = rider._id.toString();
+    const riderName = rider.fullName?.trim() || rider.phone || 'Rider';
+    const tenantId = String((rider as { tenantId?: string }).tenantId || currentTenantId() || '');
+    const href = kind === 'Breakdown' ? '/breakdowns' : '/service';
+    const title = kind === 'Breakdown' ? `Breakdown from ${riderName}` : `Service request from ${riderName}`;
+    const body = `${summary}: ${description}`.slice(0, 400);
+    try {
+      await this.engagement.createOpsAlert({ kind, title, body, href, entityId, riderId, tenantId: tenantId || undefined });
+    } catch {
+      /* alert must not block the rider request */
+    }
+    try {
+      await this.whatsapp.notifyOpsRequest({
+        kind,
+        riderPhone: rider.phone,
+        riderName,
+        summary: body,
+        tenantId: tenantId || undefined,
+      });
+    } catch {
+      /* WhatsApp is best-effort */
+    }
   }
 }

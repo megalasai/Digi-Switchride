@@ -5,6 +5,8 @@ import { AuditModule } from '../audit/audit.module';
 import { TenantsModule } from '../tenants/tenants.module';
 import { Customer, CustomerSchema } from '../schemas/customer.schema';
 import {
+  AdminAlert,
+  AdminAlertSchema,
   Agreement,
   AgreementSchema,
   AppNotification,
@@ -15,6 +17,7 @@ import {
   FeedbackSchema,
 } from '../schemas/engagement.schema';
 import {
+  AdminAlertsController,
   AgreementsAdminController,
   ChargingStationsAdminController,
   FeedbackAdminController,
@@ -32,6 +35,7 @@ import { WhatsAppService } from './whatsapp.service';
     MongooseModule.forFeature([
       { name: ChargingStation.name, schema: ChargingStationSchema },
       { name: AppNotification.name, schema: AppNotificationSchema },
+      { name: AdminAlert.name, schema: AdminAlertSchema },
       { name: Feedback.name, schema: FeedbackSchema },
       { name: Agreement.name, schema: AgreementSchema },
       { name: Customer.name, schema: CustomerSchema },
@@ -39,6 +43,7 @@ import { WhatsAppService } from './whatsapp.service';
   ],
   controllers: [
     ChargingStationsAdminController,
+    AdminAlertsController,
     NotificationsAdminController,
     FeedbackAdminController,
     AgreementsAdminController,

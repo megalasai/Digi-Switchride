@@ -28,6 +28,48 @@ export class WhatsAppService {
     @InjectModel(AppNotification.name) private notificationModel: Model<AppNotificationDocument>,
   ) {}
 
+  async notifyOpsRequest(data: {
+    kind: 'Breakdown' | 'ServiceRequest';
+    riderPhone?: string;
+    riderName?: string;
+    summary: string;
+    tenantId?: string;
+  }) {
+    const tenantName = await this.tenantName(data.tenantId);
+    const kindLabel = data.kind === 'Breakdown' ? 'breakdown' : 'service request';
+    const rider = data.riderName?.trim() || 'Rider';
+    const body = [
+      `${PRODUCT_NAME}: ${kindLabel} received`,
+      '',
+      `Hi ${rider}, we received your ${kindLabel}.`,
+      data.summary,
+      '',
+      'Our operations team has been notified and will follow up.',
+      '',
+      `Regards, ${tenantName}`,
+    ].join('\n');
+    const extra = this.config.get<string>('WHATSAPP_ALERT_TO')?.trim();
+    const phones = [...new Set([data.riderPhone, extra].map((p) => p?.trim()).filter(Boolean) as string[])];
+    let sent = false;
+    for (const phone of phones) {
+      const ok = await this.sendText(phone, body);
+      sent = sent || ok;
+    }
+    try {
+      await this.notificationModel.create({
+        title: `Rider ${kindLabel} logged`,
+        body,
+        audience: 'ActiveRiders',
+        channel: 'WhatsApp',
+        status: sent ? 'Sent' : 'Queued',
+        sentAt: sent ? new Date() : undefined,
+      });
+    } catch (err) {
+      this.logger.warn(`WhatsApp notice row skipped: ${err instanceof Error ? err.message : err}`);
+    }
+    return { sent, body };
+  }
+
   async notifyBookingConfirmed(data: BookingConfirmedWhatsApp) {
     try {
       const tenantName = await this.tenantName(data.tenantId || currentTenantId() || undefined);

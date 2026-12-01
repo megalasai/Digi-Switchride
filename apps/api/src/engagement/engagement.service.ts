@@ -8,6 +8,8 @@ import { runInWriteTenant } from '../common/tenant-write';
 import { findByEitherId, removeByEitherId } from '../common/mongo-id';
 import { Customer, CustomerDocument } from '../schemas/customer.schema';
 import {
+  AdminAlert,
+  AdminAlertDocument,
   Agreement,
   AgreementDocument,
   AppNotification,
@@ -25,6 +27,7 @@ export class EngagementService {
     @InjectModel(AppNotification.name) private notificationModel: Model<AppNotificationDocument>,
     @InjectModel(Feedback.name) private feedbackModel: Model<FeedbackDocument>,
     @InjectModel(Agreement.name) private agreementModel: Model<AgreementDocument>,
+    @InjectModel(AdminAlert.name) private alertModel: Model<AdminAlertDocument>,
     @InjectModel(Customer.name) private customerModel: Model<CustomerDocument>,
     private auditService: AuditService,
   ) {}
@@ -66,6 +69,65 @@ export class EngagementService {
     const deleted = await removeByEitherId(this.stationModel.collection, station._id.toString());
     if (!deleted) throw new BadRequestException('Could not delete charging station');
     return { deleted: true, id };
+  }
+
+  async createOpsAlert(data: {
+    kind: 'Breakdown' | 'ServiceRequest';
+    title: string;
+    body: string;
+    href: string;
+    entityId?: string;
+    riderId?: string;
+    tenantId?: string;
+  }) {
+    return runInWriteTenant(data.tenantId, async () =>
+      this.alertModel.create({
+        kind: data.kind,
+        title: data.title,
+        body: data.body,
+        href: data.href,
+        entityId: data.entityId,
+        riderId: data.riderId,
+        readBy: [],
+      }),
+    );
+  }
+
+  async listOpsAlerts(adminId: string) {
+    const items = await this.alertModel.find().sort({ createdAt: -1 }).limit(50);
+    return {
+      unreadCount: items.filter((row) => !row.readBy?.includes(adminId)).length,
+      items: items.map((row) => this.toAlert(row, adminId)),
+    };
+  }
+
+  async markOpsAlertRead(id: string, adminId: string) {
+    const item = await findByEitherId(this.alertModel, id);
+    if (!item) throw new NotFoundException('Notification not found');
+    if (!item.readBy.includes(adminId)) {
+      item.readBy.push(adminId);
+      await item.save();
+    }
+    return this.toAlert(item, adminId);
+  }
+
+  async markAllOpsAlertsRead(adminId: string) {
+    await this.alertModel.updateMany({ readBy: { $ne: adminId } }, { $addToSet: { readBy: adminId } });
+    return this.listOpsAlerts(adminId);
+  }
+
+  private toAlert(row: AdminAlertDocument, adminId: string) {
+    return {
+      id: row._id.toString(),
+      kind: row.kind,
+      title: row.title,
+      body: row.body,
+      href: row.href,
+      entityId: row.entityId ?? null,
+      riderId: row.riderId ?? null,
+      read: row.readBy?.includes(adminId) ?? false,
+      createdAt: (row as { createdAt?: Date }).createdAt ?? null,
+    };
   }
 
   async listNotifications() {

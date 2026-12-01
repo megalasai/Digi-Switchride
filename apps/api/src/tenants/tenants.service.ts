@@ -28,6 +28,7 @@ const TENANT_COLLECTIONS = [
   'otp_records',
   'charging_stations',
   'app_notifications',
+  'admin_alerts',
   'feedback',
   'agreements',
   'breakdowns',

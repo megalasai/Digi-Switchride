@@ -43,6 +43,30 @@ export class ChargingStationsAdminController {
   }
 }
 
+@Controller('v1/admin/alerts')
+@UseGuards(AuthGuard('jwt'), AdminGuard, RolesGuard)
+export class AdminAlertsController {
+  constructor(private engagement: EngagementService) {}
+
+  @Get()
+  @Roles('SuperAdmin', 'Administrator', 'CommandCenter', 'Operations', 'ServiceTeam')
+  list(@Req() req: { user?: { adminId?: string } }) {
+    return this.engagement.listOpsAlerts(req.user?.adminId || '');
+  }
+
+  @Post('read-all')
+  @Roles('SuperAdmin', 'Administrator', 'CommandCenter', 'Operations', 'ServiceTeam')
+  readAll(@Req() req: { user?: { adminId?: string } }) {
+    return this.engagement.markAllOpsAlertsRead(req.user?.adminId || '');
+  }
+
+  @Post(':id/read')
+  @Roles('SuperAdmin', 'Administrator', 'CommandCenter', 'Operations', 'ServiceTeam')
+  read(@Param('id') id: string, @Req() req: { user?: { adminId?: string } }) {
+    return this.engagement.markOpsAlertRead(id, req.user?.adminId || '');
+  }
+}
+
 @Controller('v1/admin/notifications')
 @UseGuards(AuthGuard('jwt'), AdminGuard, RolesGuard)
 export class NotificationsAdminController {
