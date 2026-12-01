@@ -94,11 +94,12 @@ services:
         value: Admin@123
       - key: WHATSAPP_TOKEN
         scope: RUN_TIME
-        type: SECRET
+        type: GENERAL
         value: EAAN1fp4dC8oBTMupUpxVZA237nOxrOh3r2CFfHhJhTYwZAHyanyAqTbZBMHYcQbZBq7PwxNmihfEanZC78kvarImb6fvtsw3kXmaAab3aUydSvgPI1Ccb1VVNyakx9vY0LqmRZC6AANqeaGY012V7ls0WaihrAhCo7xZBXPhAlpTLdA29P55F3SBZBo5DNDk9qH9psRANZA973HuvzSiS1161RUAHCGhtTH59QZCdpNe799BbRjSHIi1RaaDFIaSrJZCEXw6NHzZBRK2cOq0ghCB61WO
       - key: WHATSAPP_PHONE_NUMBER_ID
         scope: RUN_TIME
-        type: SECRET
+        type: GENERAL
+        value: "1187012610555513"
       - key: WHATSAPP_ALERT_TO
         scope: RUN_TIME
         value: "8618598683"
