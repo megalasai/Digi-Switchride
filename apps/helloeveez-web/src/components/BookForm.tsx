@@ -35,7 +35,7 @@ export function BookForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 rounded-3xl bg-white p-6 shadow-xl shadow-green-950/10 md:grid-cols-2">
+    <form onSubmit={onSubmit} className="grid gap-4 rounded-3xl border border-green-100 bg-white p-6 shadow-lg shadow-green-950/5 md:grid-cols-2">
       <label className="grid gap-1 text-sm">
         Full name
         <input required name="fullName" className="rounded-xl border border-slate-200 px-3 py-2" />
@@ -75,7 +75,7 @@ export function BookForm() {
       </label>
       {error ? <p className="md:col-span-2 text-sm text-red-600">{error}</p> : null}
       {success ? <p className="md:col-span-2 text-sm text-green-700">{success}</p> : null}
-      <button disabled={loading} className="md:col-span-2 rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60">
+      <button disabled={loading} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
         {loading ? "Sending to MoventraX…" : "Book your EV"}
       </button>
     </form>

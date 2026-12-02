@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageBanner, Photo } from "@/components/Photo";
 
 export const metadata: Metadata = { title: "About Us" };
 
@@ -17,29 +18,26 @@ const services = [
 export default function AboutPage() {
   return (
     <div>
-      <section className="hero-mesh py-16 text-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <p className="text-sm text-white/70">Home / About us</p>
-          <h1 className="mt-3 text-4xl font-semibold">About Hello EV</h1>
-          <p className="mt-2 text-white/75">Driving the future with smart electric mobility solutions.</p>
+      <PageBanner title="About Hello EV" subtitle="Driving the future with smart electric mobility solutions." crumb="About us" />
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
+        <Photo src="/images/about-company.jpg" alt="Hello EV team and fleet" className="h-[380px] rounded-[2rem]" />
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Who we are</p>
+          <h2 className="mt-2 text-4xl font-bold">Driving India’s electric mobility revolution</h2>
+          <p className="mt-4 text-slate-600">
+            HelloEVEZZ is a modern electric mobility company dedicated to making sustainable transportation affordable,
+            accessible and reliable. We specialise in EV bike rentals, fleet management, refurbishment, maintenance and
+            complete after-sales support for individuals, businesses, delivery partners and fleet operators across India.
+          </p>
+          <p className="mt-4 text-slate-600">
+            Our mission is to accelerate EV adoption with high-quality services, innovative ownership models and dependable
+            customer support.
+          </p>
         </div>
-      </section>
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <p className="text-sm font-semibold uppercase tracking-widest text-green-700">Who we are</p>
-        <h2 className="mt-2 text-4xl font-semibold">Driving India’s electric mobility revolution</h2>
-        <p className="mt-4 max-w-3xl text-slate-600">
-          HelloEVEZZ is a modern electric mobility company dedicated to making sustainable transportation affordable,
-          accessible and reliable. We specialise in EV bike rentals, fleet management, refurbishment, maintenance and
-          complete after-sales support for individuals, businesses, delivery partners and fleet operators across India.
-        </p>
-        <p className="mt-4 max-w-3xl text-slate-600">
-          Our mission is to accelerate EV adoption with high-quality services, innovative ownership models and dependable
-          customer support.
-        </p>
       </section>
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-3xl font-semibold">Business activities</h2>
+          <h2 className="text-3xl font-bold">Business activities</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-4">
             {services.map(([title, text]) => (
               <article key={title} className="rounded-2xl border border-green-100 p-5">
@@ -50,23 +48,25 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-3xl font-semibold">Your trusted electric mobility partner</h2>
-        <ul className="mt-6 grid gap-3 md:grid-cols-2">
-          {[
-            "Affordable EV rental plans",
-            "Certified refurbished electric vehicles",
-            "Professional maintenance and repairs",
-            "Corporate fleet management",
-            "Genuine spare parts",
-            "Customer-centric support",
-          ].map((item) => (
-            <li key={item} className="rounded-xl bg-green-50 px-4 py-3">{item}</li>
-          ))}
-        </ul>
-        <Link href="/contact" className="mt-8 inline-block rounded-full bg-green-700 px-6 py-3 font-semibold text-white">
-          Contact us
-        </Link>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Why HelloEVEZZ</p>
+          <h2 className="text-3xl font-bold">Your trusted electric mobility partner</h2>
+          <ul className="mt-6 grid gap-3">
+            {[
+              "Affordable EV rental plans",
+              "Certified refurbished electric vehicles",
+              "Professional maintenance and repairs",
+              "Corporate fleet management",
+              "Genuine spare parts",
+              "Customer-centric support",
+            ].map((item) => (
+              <li key={item} className="rounded-xl bg-green-50 px-4 py-3">{item}</li>
+            ))}
+          </ul>
+          <Link href="/contact" className="btn-green mt-8">Contact us</Link>
+        </div>
+        <Photo src="/images/why-us.jpg" alt="Why choose Hello EV" className="h-[420px] rounded-[2rem]" />
       </section>
     </div>
   );
