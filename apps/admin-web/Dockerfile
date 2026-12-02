@@ -7,6 +7,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/admin-web/package.json apps/admin-web/package.json
 COPY apps/location/package.json apps/location/package.json
 COPY apps/telemetry/package.json apps/telemetry/package.json
+COPY apps/helloeveez-web/package.json apps/helloeveez-web/package.json
 COPY libs/shared/package.json libs/shared/package.json
 ENV NODE_ENV=development
 RUN npm ci -w admin-web --include=dev --include=optional

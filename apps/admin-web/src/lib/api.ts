@@ -753,6 +753,10 @@ export interface Booking {
   status: string;
   estimatedAmount: number;
   createdAt: string;
+  customerName?: string | null;
+  customerPhone?: string | null;
+  source?: string | null;
+  notes?: string | null;
 }
 
 export interface Ride {

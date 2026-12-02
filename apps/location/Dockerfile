@@ -7,6 +7,7 @@ COPY package.json package-lock.json .npmrc ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/admin-web/package.json apps/admin-web/package.json
 COPY apps/telemetry/package.json apps/telemetry/package.json
+COPY apps/helloeveez-web/package.json apps/helloeveez-web/package.json
 COPY libs/shared/package.json libs/shared/package.json
 COPY apps/location/package.json apps/location/package.json
 COPY apps/location/tsconfig.json apps/location/tsconfig.json
@@ -28,6 +29,7 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/admin-web/package.json apps/admin-web/package.json
 COPY apps/telemetry/package.json apps/telemetry/package.json
+COPY apps/helloeveez-web/package.json apps/helloeveez-web/package.json
 COPY libs/shared/package.json libs/shared/package.json
 COPY apps/location/package.json apps/location/package.json
 RUN npm ci -w @digi-switchride/location --omit=dev

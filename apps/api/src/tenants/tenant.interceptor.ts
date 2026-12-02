@@ -27,6 +27,14 @@ export class TenantInterceptor implements NestInterceptor {
         ),
       );
     }
+    if (isPublicWebsite(path)) {
+      const slug = headerSlug || queryValue(path, 'tenantSlug');
+      const tenant = slug ? await this.tenants.findBySlug(slug) : null;
+      const tenantId = tenant?._id.toString() || this.tenants.defaultTenantId();
+      return from(
+        tenantAls.run({ tenantId: tenantId || null, hubIds: null, skip: !tenantId }, () => lastValueFrom(next.handle())),
+      );
+    }
     if (isPublicUnauthenticated(path)) {
       return from(tenantAls.run({ tenantId: null, skip: true }, () => lastValueFrom(next.handle())));
     }
@@ -51,6 +59,11 @@ export class TenantInterceptor implements NestInterceptor {
 
     return from(tenantAls.run({ tenantId, hubIds: user?.hubIds?.length ? user.hubIds : null, skip: false }, () => lastValueFrom(next.handle())));
   }
+}
+
+function isPublicWebsite(path: string) {
+  const route = path.split('?')[0] ?? '';
+  return route.startsWith('/api/v1/public/');
 }
 
 function isPublicUnauthenticated(path: string) {

@@ -6,7 +6,7 @@ import { Customer, CustomerSchema } from '../schemas/customer.schema';
 import { Vehicle, VehicleSchema } from '../schemas/fleet.schema';
 import { IoTModule } from '../iot/iot.module';
 import { EngagementModule } from '../engagement/engagement.module';
-import { BookingsController, BookingsAdminController } from './bookings.controller';
+import { BookingsController, BookingsAdminController, PublicWebsiteBookingsController } from './bookings.controller';
 import { BookingsService } from './bookings.service';
 
 @Module({
@@ -23,7 +23,7 @@ import { BookingsService } from './bookings.service';
     IoTModule,
     EngagementModule,
   ],
-  controllers: [BookingsController, BookingsAdminController],
+  controllers: [PublicWebsiteBookingsController, BookingsController, BookingsAdminController],
   providers: [BookingsService],
   exports: [BookingsService],
 })

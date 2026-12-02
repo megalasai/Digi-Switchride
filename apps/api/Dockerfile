@@ -7,6 +7,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/admin-web/package.json apps/admin-web/package.json
 COPY apps/location/package.json apps/location/package.json
 COPY apps/telemetry/package.json apps/telemetry/package.json
+COPY apps/helloeveez-web/package.json apps/helloeveez-web/package.json
 COPY libs/shared/package.json libs/shared/package.json
 RUN npm ci -w @digi-switchride/shared -w @digi-switchride/api --include=dev
 COPY libs/shared libs/shared
@@ -21,6 +22,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/admin-web/package.json apps/admin-web/package.json
 COPY apps/location/package.json apps/location/package.json
 COPY apps/telemetry/package.json apps/telemetry/package.json
+COPY apps/helloeveez-web/package.json apps/helloeveez-web/package.json
 COPY libs/shared/package.json libs/shared/package.json
 RUN npm ci -w @digi-switchride/shared -w @digi-switchride/api --omit=dev
 COPY --from=build /app/libs/shared/dist libs/shared/dist

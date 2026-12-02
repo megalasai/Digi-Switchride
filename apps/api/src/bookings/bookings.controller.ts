@@ -1,7 +1,18 @@
 import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminGuard } from '../auth/admin.guard';
+import { WebsiteBookingDto } from '../auth/dto/admin-auth.dto';
 import { BookingsService } from './bookings.service';
+
+@Controller('v1/public')
+export class PublicWebsiteBookingsController {
+  constructor(private bookingsService: BookingsService) {}
+
+  @Post('bookings')
+  createFromWebsite(@Body() body: WebsiteBookingDto) {
+    return this.bookingsService.createWebsiteBooking(body);
+  }
+}
 
 @Controller('v1')
 @UseGuards(AuthGuard('jwt'))

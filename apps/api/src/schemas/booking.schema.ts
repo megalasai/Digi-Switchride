@@ -37,6 +37,18 @@ export class Booking {
 
   @Prop()
   endTime?: Date;
+
+  @Prop({ trim: true })
+  source?: string;
+
+  @Prop({ trim: true })
+  notes?: string;
+
+  @Prop({ trim: true })
+  customerName?: string;
+
+  @Prop({ trim: true })
+  customerPhone?: string;
 }
 
 export const BookingSchema = SchemaFactory.createForClass(Booking);

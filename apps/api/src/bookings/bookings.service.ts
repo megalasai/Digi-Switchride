@@ -5,9 +5,12 @@ import type { BookingType } from '@digi-switchride/shared';
 import { Booking, BookingDocument, Payment, PaymentDocument, Promotion, PromotionDocument, Ride, RideDocument } from '../schemas/booking.schema';
 import { Customer, CustomerDocument } from '../schemas/customer.schema';
 import { Vehicle, VehicleDocument } from '../schemas/fleet.schema';
-import { calculateGst, calculateRideFare, estimateFare, toGeoLocation } from '../common/helpers';
+import { calculateGst, calculateRideFare, estimateFare, normalizeIndiaPhone, phoneLookupValues, resolveRiderUsername, toGeoLocation } from '../common/helpers';
 import { IoTService } from '../iot/iot.service';
 import { hubAllowed } from '../common/hub-scope';
+import { currentTenantId } from '../common/tenant-als';
+import { runInWriteTenant } from '../common/tenant-write';
+import { EngagementService } from '../engagement/engagement.service';
 import { WhatsAppService } from '../engagement/whatsapp.service';
 
 @Injectable()
@@ -21,6 +24,7 @@ export class BookingsService {
     @InjectModel(Payment.name) private paymentModel: Model<PaymentDocument>,
     private iotService: IoTService,
     private whatsapp: WhatsAppService,
+    private engagement: EngagementService,
   ) {}
 
   async create(customerId: string, vehicleId: string, bookingType: BookingType, promoCode?: string) {
@@ -86,6 +90,103 @@ export class BookingsService {
     return this.toBooking(booking, ride._id.toString());
   }
 
+  async createWebsiteBooking(data: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    city?: string;
+    bookingType: BookingType;
+    startDate?: string;
+    vehiclePreference?: string;
+    notes?: string;
+  }) {
+    const tenantId = currentTenantId();
+    if (!tenantId) {
+      throw new BadRequestException('Hello EV organization is not configured in MoventraX. Create tenant slug helloeveez.');
+    }
+    return runInWriteTenant(tenantId, async () => {
+      const phone = normalizeIndiaPhone(data.phone);
+      const fullName = data.fullName.trim();
+      let customer = await this.customerModel.findOne({ phone: { $in: phoneLookupValues(phone) } });
+      if (!customer) {
+        customer = await this.customerModel.create({
+          username: resolveRiderUsername(undefined, phone),
+          phone,
+          fullName,
+          email: data.email?.trim().toLowerCase() || undefined,
+          address: data.city?.trim() || undefined,
+          kycStatus: 'NotSubmitted',
+          accountStatus: 'Active',
+        });
+      } else {
+        if (fullName) customer.fullName = fullName;
+        if (data.email?.trim()) customer.email = data.email.trim().toLowerCase();
+        if (data.city?.trim()) customer.address = data.city.trim();
+        await customer.save();
+      }
+
+      const vehicle = await this.vehicleModel.findOne({ status: 'Available' }).sort({ updatedAt: -1 });
+      const pickupAt = data.startDate ? new Date(data.startDate) : new Date();
+      const returnAt = this.whatsapp.addRentalPeriod(pickupAt, data.bookingType);
+      const notes = [
+        data.vehiclePreference ? `Vehicle: ${data.vehiclePreference}` : null,
+        data.city ? `City: ${data.city}` : null,
+        data.notes?.trim() || null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
+      const booking = await this.bookingModel.create({
+        customerId: customer._id.toString(),
+        vehicleId: vehicle?._id.toString() || 'unassigned',
+        hubId: vehicle?.hubId || 'unassigned',
+        bookingType: data.bookingType,
+        status: 'Draft',
+        estimatedAmount: estimateFare(data.bookingType),
+        startTime: pickupAt,
+        endTime: returnAt,
+        source: 'Website',
+        notes: notes || undefined,
+        customerName: fullName,
+        customerPhone: phone,
+      });
+
+      const summary = `${data.bookingType} EV booking from ${fullName} (${phone})`;
+      try {
+        await this.engagement.createOpsAlert({
+          kind: 'WebsiteBooking',
+          title: `Website booking · ${fullName}`,
+          body: summary + (notes ? ` · ${notes}` : ''),
+          href: '/bookings',
+          entityId: booking._id.toString(),
+          riderId: customer._id.toString(),
+          tenantId: tenantId || undefined,
+        });
+      } catch {
+        /* admin alert is best-effort */
+      }
+      try {
+        await this.whatsapp.notifyOpsRequest({
+          kind: 'WebsiteBooking',
+          riderPhone: phone,
+          riderName: fullName,
+          summary,
+          tenantId: tenantId || undefined,
+        });
+      } catch {
+        /* WhatsApp is best-effort */
+      }
+
+      return {
+        id: booking._id.toString(),
+        status: booking.status,
+        bookingType: booking.bookingType,
+        estimatedAmount: booking.estimatedAmount,
+        message: 'Booking received. Hello EV will confirm your vehicle shortly in MoventraX.',
+      };
+    });
+  }
+
   async get(bookingId: string) {
     const booking = await this.bookingModel.findById(bookingId);
     if (!booking) throw new NotFoundException('Booking not found');
@@ -123,9 +224,17 @@ export class BookingsService {
     if (status) filter.status = status;
     const total = await this.bookingModel.countDocuments(filter);
     const items = await this.bookingModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * pageSize).limit(pageSize);
+    const riderIds = [...new Set(items.map((b) => b.customerId))];
+    const riders = await this.customerModel.find({ _id: { $in: riderIds } });
+    const riderMap = Object.fromEntries(riders.map((r) => [r._id.toString(), r]));
     const result = await Promise.all(items.map(async (b) => {
       const ride = await this.rideModel.findOne({ bookingId: b._id.toString() });
-      return this.toBooking(b, ride?._id.toString());
+      const rider = riderMap[b.customerId];
+      return {
+        ...this.toBooking(b, ride?._id.toString()),
+        customerName: b.customerName || rider?.fullName || null,
+        customerPhone: b.customerPhone || rider?.phone || null,
+      };
     }));
     return { items: result, page, pageSize, totalCount: total };
   }
@@ -279,6 +388,10 @@ export class BookingsService {
       createdAt: (b as any).createdAt,
       startTime: b.startTime,
       endTime: b.endTime,
+      source: b.source ?? null,
+      notes: b.notes ?? null,
+      customerName: b.customerName ?? null,
+      customerPhone: b.customerPhone ?? null,
     };
   }
 

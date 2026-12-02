@@ -23,6 +23,7 @@ export default function BookingsPage() {
         actions={
           <Select className="w-48" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="">All statuses</option>
+            <option value="Draft">Website request</option>
             <option value="Confirmed">Confirmed</option>
             <option value="Active">Active</option>
             <option value="Completed">Completed</option>
@@ -34,7 +35,9 @@ export default function BookingsPage() {
         <Table>
           <TableHead>
             <TableHeaderCell>ID</TableHeaderCell>
+            <TableHeaderCell>Rider</TableHeaderCell>
             <TableHeaderCell>Type</TableHeaderCell>
+            <TableHeaderCell>Source</TableHeaderCell>
             <TableHeaderCell>Status</TableHeaderCell>
             <TableHeaderCell>Amount</TableHeaderCell>
             <TableHeaderCell>Created</TableHeaderCell>
@@ -43,7 +46,12 @@ export default function BookingsPage() {
             {bookings.map((b) => (
               <TableRow key={b.id}>
                 <TableCell className="font-mono text-xs text-text-secondary">{b.id.slice(0, 8)}…</TableCell>
+                <TableCell>
+                  <p className="font-medium">{b.customerName || "—"}</p>
+                  <p className="text-xs text-text-secondary">{b.customerPhone || b.notes || ""}</p>
+                </TableCell>
                 <TableCell>{b.bookingType}</TableCell>
+                <TableCell>{b.source || "App"}</TableCell>
                 <TableCell><Badge status={b.status} /></TableCell>
                 <TableCell className="font-semibold">₹{b.estimatedAmount}</TableCell>
                 <TableCell className="text-text-secondary">{new Date(b.createdAt).toLocaleString()}</TableCell>

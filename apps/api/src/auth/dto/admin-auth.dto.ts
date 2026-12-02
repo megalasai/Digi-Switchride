@@ -906,3 +906,40 @@ export class CreateSupportTicketDto {
   @MaxLength(1000)
   description!: string;
 }
+
+export class WebsiteBookingDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  fullName!: string;
+
+  @IsString()
+  @Matches(INDIA_MOBILE_PATTERN)
+  phone!: string;
+
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  city?: string;
+
+  @IsIn(['Hourly', 'Daily', 'Weekly', 'Monthly'])
+  bookingType!: 'Hourly' | 'Daily' | 'Weekly' | 'Monthly';
+
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  vehiclePreference?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+}

@@ -1,0 +1,28 @@
+# Optional second App Platform app for the Hello EV marketing site.
+# Create separately so it does not take `/` from the MoventraX admin portal.
+name: helloeveez-web
+region: blr
+services:
+  - name: web
+    dockerfile_path: apps/helloeveez-web/Dockerfile
+    github:
+      repo: megalasai/Digi-Switchride
+      branch: cursor/nestjs-mongodb-platform-scaffold
+      deploy_on_push: true
+    http_port: 3100
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    health_check:
+      http_path: /
+      initial_delay_seconds: 30
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3100"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: NEXT_PUBLIC_API_URL
+        value: "https://fleetel-switchride-pmxt5.ondigitalocean.app/api/v1"
+      - key: NEXT_PUBLIC_TENANT_SLUG
+        value: helloeveez

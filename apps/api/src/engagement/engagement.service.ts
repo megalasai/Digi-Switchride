@@ -72,7 +72,7 @@ export class EngagementService {
   }
 
   async createOpsAlert(data: {
-    kind: 'Breakdown' | 'ServiceRequest';
+    kind: 'Breakdown' | 'ServiceRequest' | 'WebsiteBooking';
     title: string;
     body: string;
     href: string;

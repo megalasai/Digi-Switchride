@@ -63,7 +63,7 @@ AppNotificationSchema.plugin(tenantPlugin);
 
 @Schema({ timestamps: true, collection: 'admin_alerts' })
 export class AdminAlert {
-  @Prop({ required: true, enum: ['Breakdown', 'ServiceRequest'] })
+  @Prop({ required: true, enum: ['Breakdown', 'ServiceRequest', 'WebsiteBooking'] })
   kind!: string;
 
   @Prop({ required: true, trim: true })

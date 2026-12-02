@@ -29,14 +29,15 @@ export class WhatsAppService {
   ) {}
 
   async notifyOpsRequest(data: {
-    kind: 'Breakdown' | 'ServiceRequest';
+    kind: 'Breakdown' | 'ServiceRequest' | 'WebsiteBooking';
     riderPhone?: string;
     riderName?: string;
     summary: string;
     tenantId?: string;
   }) {
     const tenantName = await this.tenantName(data.tenantId);
-    const kindLabel = data.kind === 'Breakdown' ? 'breakdown' : 'service request';
+    const kindLabel =
+      data.kind === 'Breakdown' ? 'breakdown' : data.kind === 'WebsiteBooking' ? 'website booking' : 'service request';
     const rider = data.riderName?.trim() || 'Rider';
     const body = [
       `${PRODUCT_NAME}: ${kindLabel} received`,
