@@ -930,6 +930,16 @@ export class WebsiteBookingDto {
   bookingType!: 'Hourly' | 'Daily' | 'Weekly' | 'Monthly';
 
   @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  planId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  planName?: string;
+
+  @IsOptional()
   @IsDateString()
   startDate?: string;
 

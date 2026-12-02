@@ -11,7 +11,7 @@ export default function ContactPage() {
       <PageBanner title="Contact us" subtitle="Let’s talk about electric mobility." crumb="Contact" />
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2">
         <div>
-          <Photo src="/images/about-company.jpg" alt="Hello EV office" className="mb-6 h-52 rounded-[1.5rem]" />
+          <Photo src="/images/about-company.jpg" alt="helloeveez office" className="mb-6 h-52 rounded-[1.5rem]" />
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               ["Office address", SITE.city],

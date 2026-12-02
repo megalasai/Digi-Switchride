@@ -10,7 +10,7 @@ export default function SolutionsPage() {
       <PageBanner title="Complete electric mobility solutions" subtitle="Rental, fleet, battery swapping and after-sales under one roof." crumb="Solutions" />
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="mb-12 overflow-hidden rounded-[2rem]">
-          <Photo src="/images/battery-network.png" alt="Hello EV solutions" className="h-72" />
+          <Photo src="/images/battery-network.png" alt="helloeveez solutions" className="h-72" />
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {[

@@ -18,14 +18,14 @@ const services = [
 export default function AboutPage() {
   return (
     <div>
-      <PageBanner title="About Hello EV" subtitle="Driving the future with smart electric mobility solutions." crumb="About us" />
+      <PageBanner title="About helloeveez" subtitle="Driving the future with smart electric mobility solutions." crumb="About us" />
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
-        <Photo src="/images/about-company.jpg" alt="Hello EV team and fleet" className="h-[380px] rounded-[2rem]" />
+        <Photo src="/images/about-company.jpg" alt="helloeveez team and fleet" className="h-[380px] rounded-[2rem]" />
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Who we are</p>
           <h2 className="mt-2 text-4xl font-bold">Driving India’s electric mobility revolution</h2>
           <p className="mt-4 text-slate-600">
-            HelloEVEZZ is a modern electric mobility company dedicated to making sustainable transportation affordable,
+            helloeveez is a modern electric mobility company dedicated to making sustainable transportation affordable,
             accessible and reliable. We specialise in EV bike rentals, fleet management, refurbishment, maintenance and
             complete after-sales support for individuals, businesses, delivery partners and fleet operators across India.
           </p>
@@ -50,7 +50,7 @@ export default function AboutPage() {
       </section>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Why HelloEVEZZ</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Why helloeveez</p>
           <h2 className="text-3xl font-bold">Your trusted electric mobility partner</h2>
           <ul className="mt-6 grid gap-3">
             {[

@@ -5,10 +5,11 @@ import type { BookingType } from '@digi-switchride/shared';
 import { Booking, BookingDocument, Payment, PaymentDocument, Promotion, PromotionDocument, Ride, RideDocument } from '../schemas/booking.schema';
 import { Customer, CustomerDocument } from '../schemas/customer.schema';
 import { Vehicle, VehicleDocument } from '../schemas/fleet.schema';
+import { RentalPlan, RentalPlanDocument } from '../schemas/rental.schema';
 import { calculateGst, calculateRideFare, estimateFare, normalizeIndiaPhone, phoneLookupValues, resolveRiderUsername, toGeoLocation } from '../common/helpers';
 import { IoTService } from '../iot/iot.service';
 import { hubAllowed } from '../common/hub-scope';
-import { currentTenantId } from '../common/tenant-als';
+import { currentTenantId, runWithoutTenant } from '../common/tenant-als';
 import { runInWriteTenant } from '../common/tenant-write';
 import { EngagementService } from '../engagement/engagement.service';
 import { WhatsAppService } from '../engagement/whatsapp.service';
@@ -22,6 +23,7 @@ export class BookingsService {
     @InjectModel(Vehicle.name) private vehicleModel: Model<VehicleDocument>,
     @InjectModel(Promotion.name) private promotionModel: Model<PromotionDocument>,
     @InjectModel(Payment.name) private paymentModel: Model<PaymentDocument>,
+    @InjectModel(RentalPlan.name) private planModel: Model<RentalPlanDocument>,
     private iotService: IoTService,
     private whatsapp: WhatsAppService,
     private engagement: EngagementService,
@@ -90,19 +92,39 @@ export class BookingsService {
     return this.toBooking(booking, ride._id.toString());
   }
 
+  async listPublicPlans() {
+    const scoped = await this.planModel.find({ isActive: true }).sort({ charges: 1, name: 1 });
+    const rows = scoped.length
+      ? scoped
+      : await runWithoutTenant(() => this.planModel.find({ isActive: true }).sort({ charges: 1, name: 1 }));
+    return {
+      items: rows.map((p) => ({
+        id: p._id.toString(),
+        name: p.name,
+        charges: p.charges,
+        durationDays: p.durationDays,
+        billingFrequency: p.billingFrequency,
+        eligibility: p.eligibility ?? null,
+        terms: p.terms ?? null,
+      })),
+    };
+  }
+
   async createWebsiteBooking(data: {
     fullName: string;
     phone: string;
     email?: string;
     city?: string;
     bookingType: BookingType;
+    planId?: string;
+    planName?: string;
     startDate?: string;
     vehiclePreference?: string;
     notes?: string;
   }) {
     const tenantId = currentTenantId();
     if (!tenantId) {
-      throw new BadRequestException('Hello EV organization is not configured in MoventraX. Create tenant slug helloeveez.');
+      throw new BadRequestException('helloeveez organization is not configured in MoventraX. Create tenant slug helloeveez.');
     }
     return runInWriteTenant(tenantId, async () => {
       const phone = normalizeIndiaPhone(data.phone);
@@ -126,9 +148,16 @@ export class BookingsService {
       }
 
       const vehicle = await this.vehicleModel.findOne({ status: 'Available' }).sort({ updatedAt: -1 });
+      const plan = data.planId
+        ? (await this.planModel.findById(data.planId)) ||
+          (await runWithoutTenant(() => this.planModel.findById(data.planId)))
+        : null;
+      const bookingType = toBookingType(plan?.billingFrequency, data.bookingType);
       const pickupAt = data.startDate ? new Date(data.startDate) : new Date();
-      const returnAt = this.whatsapp.addRentalPeriod(pickupAt, data.bookingType);
+      const returnAt = this.whatsapp.addRentalPeriod(pickupAt, bookingType, plan?.durationDays);
+      const planLabel = plan?.name || data.planName;
       const notes = [
+        planLabel ? `Plan: ${planLabel}` : null,
         data.vehiclePreference ? `Vehicle: ${data.vehiclePreference}` : null,
         data.city ? `City: ${data.city}` : null,
         data.notes?.trim() || null,
@@ -140,9 +169,9 @@ export class BookingsService {
         customerId: customer._id.toString(),
         vehicleId: vehicle?._id.toString() || 'unassigned',
         hubId: vehicle?.hubId || 'unassigned',
-        bookingType: data.bookingType,
+        bookingType,
         status: 'Draft',
-        estimatedAmount: estimateFare(data.bookingType),
+        estimatedAmount: plan?.charges ?? estimateFare(bookingType),
         startTime: pickupAt,
         endTime: returnAt,
         source: 'Website',
@@ -151,7 +180,7 @@ export class BookingsService {
         customerPhone: phone,
       });
 
-      const summary = `${data.bookingType} EV booking from ${fullName} (${phone})`;
+      const summary = `${planLabel || bookingType} EV booking from ${fullName} (${phone})`;
       try {
         await this.engagement.createOpsAlert({
           kind: 'WebsiteBooking',
@@ -182,7 +211,7 @@ export class BookingsService {
         status: booking.status,
         bookingType: booking.bookingType,
         estimatedAmount: booking.estimatedAmount,
-        message: 'Booking received. Hello EV will confirm your vehicle shortly in MoventraX.',
+        message: 'Booking received. helloeveez will confirm your vehicle shortly in MoventraX.',
       };
     });
   }
@@ -411,4 +440,10 @@ export class BookingsService {
       distanceKm: r.distanceKm,
     };
   }
+}
+
+function toBookingType(frequency?: string, fallback: BookingType = 'Monthly'): BookingType {
+  if (frequency === 'Hourly' || frequency === 'Daily' || frequency === 'Weekly' || frequency === 'Monthly') return frequency;
+  if (frequency === 'Quarterly') return 'Monthly';
+  return fallback;
 }

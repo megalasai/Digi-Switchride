@@ -8,6 +8,11 @@ import { BookingsService } from './bookings.service';
 export class PublicWebsiteBookingsController {
   constructor(private bookingsService: BookingsService) {}
 
+  @Get('plans')
+  listPlans() {
+    return this.bookingsService.listPublicPlans();
+  }
+
   @Post('bookings')
   createFromWebsite(@Body() body: WebsiteBookingDto) {
     return this.bookingsService.createWebsiteBooking(body);

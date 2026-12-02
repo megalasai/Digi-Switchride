@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
+import { PlansSection } from "@/components/PlansGrid";
+import { SITE } from "@/lib/site";
 
 const features = [
   { title: "Affordable", text: "Daily payments" },
@@ -25,7 +27,7 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-r from-green-950/90 via-green-950/70 to-green-900/25" />
         <div className="relative mx-auto flex min-h-[640px] max-w-6xl items-center px-4 py-24">
           <div className="max-w-xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.28em] text-lime-300">Hello EV Solutions</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.28em] text-lime-300">{SITE.name}</p>
             <h1 className="mt-4 text-5xl font-extrabold leading-[1.1] md:text-6xl">
               Ride today.
               <br />
@@ -44,7 +46,7 @@ export default function HomePage() {
               <Link href="/book" className="btn-green">
                 Book your EV now
               </Link>
-              <Link href="/why-ev" className="btn-outline">
+              <Link href="/plans" className="btn-outline">
                 Explore plans
               </Link>
             </div>
@@ -89,6 +91,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <PlansSection />
 
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-4">
@@ -162,7 +166,7 @@ export default function HomePage() {
             <p className="text-sm font-semibold uppercase tracking-widest text-green-600">About us</p>
             <h2 className="mt-2 text-3xl font-bold">Powering change. Driving the future.</h2>
             <p className="mt-4 text-slate-600">
-              Hello EV Solutions is committed to revolutionizing urban mobility through affordable electric scooters,
+              helloeveez is committed to revolutionizing urban mobility through affordable electric scooters,
               battery swapping technology and sustainable transport.
             </p>
             <div className="mt-8 grid grid-cols-2 gap-4">

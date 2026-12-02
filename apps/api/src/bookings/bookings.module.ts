@@ -4,6 +4,7 @@ import { AuthModule } from '../auth/auth.module';
 import { Booking, BookingSchema, Payment, PaymentSchema, Promotion, PromotionSchema, Ride, RideSchema } from '../schemas/booking.schema';
 import { Customer, CustomerSchema } from '../schemas/customer.schema';
 import { Vehicle, VehicleSchema } from '../schemas/fleet.schema';
+import { RentalPlan, RentalPlanSchema } from '../schemas/rental.schema';
 import { IoTModule } from '../iot/iot.module';
 import { EngagementModule } from '../engagement/engagement.module';
 import { BookingsController, BookingsAdminController, PublicWebsiteBookingsController } from './bookings.controller';
@@ -19,6 +20,7 @@ import { BookingsService } from './bookings.service';
       { name: Vehicle.name, schema: VehicleSchema },
       { name: Promotion.name, schema: PromotionSchema },
       { name: Payment.name, schema: PaymentSchema },
+      { name: RentalPlan.name, schema: RentalPlanSchema },
     ]),
     IoTModule,
     EngagementModule,

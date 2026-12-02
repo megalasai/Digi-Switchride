@@ -9,7 +9,7 @@ export default function BookPage() {
     <div>
       <PageBanner
         title="Book your EV"
-        subtitle="Tell us what you need. The request is created in MoventraX for Hello EV operations."
+        subtitle="Choose a helloeveez plan. The request is created in MoventraX for operations."
         crumb="Book"
       />
       <section className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-16 lg:grid-cols-2">

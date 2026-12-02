@@ -1,4 +1,18 @@
-import { API_BASE, TENANT_SLUG } from "./site";
+import { API_BASE, FALLBACK_PLANS, PublicPlan, TENANT_SLUG } from "./site";
+
+export async function fetchPublicPlans(): Promise<PublicPlan[]> {
+  try {
+    const res = await fetch(`${API_BASE}/public/plans?tenantSlug=${encodeURIComponent(TENANT_SLUG)}`, {
+      headers: { "X-Tenant-Slug": TENANT_SLUG },
+      cache: "no-store",
+    });
+    const data = await res.json().catch(() => ({}));
+    const items = Array.isArray(data.items) ? (data.items as PublicPlan[]) : [];
+    return items.length ? items : FALLBACK_PLANS;
+  } catch {
+    return FALLBACK_PLANS;
+  }
+}
 
 export async function submitWebsiteBooking(body: {
   fullName: string;
@@ -9,6 +23,8 @@ export async function submitWebsiteBooking(body: {
   startDate?: string;
   vehiclePreference?: string;
   notes?: string;
+  planId?: string;
+  planName?: string;
 }) {
   const res = await fetch(`${API_BASE}/public/bookings?tenantSlug=${encodeURIComponent(TENANT_SLUG)}`, {
     method: "POST",

@@ -25,6 +25,7 @@ export function Footer() {
               <li><Link href="/">Home</Link></li>
               <li><Link href="/about">About</Link></li>
               <li><Link href="/solutions">Solutions</Link></li>
+              <li><Link href="/plans">Plans</Link></li>
               <li><Link href="/why-ev">Why EV</Link></li>
               <li><Link href="/contact">Contact</Link></li>
             </ul>
@@ -44,7 +45,7 @@ export function Footer() {
             <p>{SITE.city}</p>
           </div>
         </div>
-        <p className="border-t border-white/10 py-4 text-center text-xs text-white/50">© 2026 Hello EV Solutions. All rights reserved.</p>
+        <p className="border-t border-white/10 py-4 text-center text-xs text-white/50">© 2026 helloeveez. All rights reserved.</p>
       </footer>
     </>
   );

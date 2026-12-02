@@ -1,18 +1,48 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { submitWebsiteBooking } from "@/lib/api";
+import { FormEvent, Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { fetchPublicPlans, submitWebsiteBooking } from "@/lib/api";
+import { FALLBACK_PLANS, PublicPlan } from "@/lib/site";
+
+function bookingTypeFromPlan(plan: PublicPlan | undefined) {
+  const freq = plan?.billingFrequency || "";
+  if (freq === "Weekly" || freq === "Daily" || freq === "Hourly" || freq === "Monthly") return freq;
+  if ((plan?.durationDays || 0) <= 1) return "Daily";
+  if ((plan?.durationDays || 0) <= 7) return "Weekly";
+  return "Monthly";
+}
 
 export function BookForm() {
+  return (
+    <Suspense fallback={<div className="rounded-3xl bg-white p-6 text-sm text-slate-500">Loading plans…</div>}>
+      <BookFormFields />
+    </Suspense>
+  );
+}
+
+function BookFormFields() {
+  const search = useSearchParams();
+  const preset = search.get("plan") || "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [plans, setPlans] = useState<PublicPlan[]>(FALLBACK_PLANS);
+  const [planId, setPlanId] = useState(preset);
+
+  useEffect(() => {
+    fetchPublicPlans().then((items) => {
+      setPlans(items);
+      setPlanId((current) => current || preset || items[0]?.id || "");
+    });
+  }, [preset]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setSuccess("");
     const form = new FormData(event.currentTarget);
+    const selected = plans.find((p) => p.id === planId);
     setLoading(true);
     try {
       const result = await submitWebsiteBooking({
@@ -20,7 +50,9 @@ export function BookForm() {
         phone: String(form.get("phone") || ""),
         email: String(form.get("email") || "") || undefined,
         city: String(form.get("city") || "") || "Bengaluru",
-        bookingType: String(form.get("bookingType") || "Monthly"),
+        bookingType: bookingTypeFromPlan(selected),
+        planId: selected?.id,
+        planName: selected?.name,
         startDate: String(form.get("startDate") || "") || undefined,
         vehiclePreference: String(form.get("vehiclePreference") || "") || undefined,
         notes: String(form.get("notes") || "") || undefined,
@@ -36,6 +68,21 @@ export function BookForm() {
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 rounded-3xl border border-green-100 bg-white p-6 shadow-lg shadow-green-950/5 md:grid-cols-2">
+      <label className="grid gap-1 text-sm md:col-span-2">
+        Available plan
+        <select
+          name="planId"
+          value={planId}
+          onChange={(e) => setPlanId(e.target.value)}
+          className="rounded-xl border border-slate-200 px-3 py-2"
+        >
+          {plans.map((plan) => (
+            <option key={plan.id} value={plan.id}>
+              {plan.name} · {plan.charges ? `₹${plan.charges.toLocaleString("en-IN")}` : "Custom"} · {plan.durationDays} days
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="grid gap-1 text-sm">
         Full name
         <input required name="fullName" className="rounded-xl border border-slate-200 px-3 py-2" />
@@ -53,19 +100,10 @@ export function BookForm() {
         <input name="city" defaultValue="Bengaluru" className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
       <label className="grid gap-1 text-sm">
-        Plan
-        <select name="bookingType" defaultValue="Monthly" className="rounded-xl border border-slate-200 px-3 py-2">
-          <option value="Daily">Daily rental</option>
-          <option value="Weekly">Weekly rental</option>
-          <option value="Monthly">Monthly rental</option>
-          <option value="Hourly">Hourly</option>
-        </select>
-      </label>
-      <label className="grid gap-1 text-sm">
         Preferred start
         <input type="date" name="startDate" className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
-      <label className="grid gap-1 text-sm md:col-span-2">
+      <label className="grid gap-1 text-sm">
         Vehicle preference
         <input name="vehiclePreference" placeholder="Delivery bike, commuter scooter…" className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
@@ -76,7 +114,7 @@ export function BookForm() {
       {error ? <p className="md:col-span-2 text-sm text-red-600">{error}</p> : null}
       {success ? <p className="md:col-span-2 text-sm text-green-700">{success}</p> : null}
       <button disabled={loading} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
-        {loading ? "Sending to MoventraX…" : "Book your EV"}
+        {loading ? "Sending to MoventraX…" : "Book this helloeveez plan"}
       </button>
     </form>
   );

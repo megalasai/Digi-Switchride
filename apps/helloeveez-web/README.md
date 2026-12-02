@@ -1,4 +1,4 @@
-# Hello EV Solutions website
+# helloeveez website
 
 Customer marketing site for [Hello EV](https://helloeveez.com/), rebuilt as a separate Next.js app. Booking requests are posted to MoventraX (`POST /api/v1/public/bookings`) and appear in the DigiSwitchride admin **Bookings** list as `Draft` / source `Website`.
 

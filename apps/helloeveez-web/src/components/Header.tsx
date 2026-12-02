@@ -10,6 +10,7 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/solutions", label: "Our Solutions" },
+  { href: "/plans", label: "Plans" },
   { href: "/why-ev", label: "Why EV" },
   { href: "/contact", label: "Contact Us" },
 ];
