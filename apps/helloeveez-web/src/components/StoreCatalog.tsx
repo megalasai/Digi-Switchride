@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { SiteImage } from "@/components/SiteImage";
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { CATEGORY_LABEL, PRODUCTS, ProductCategory } from "@/lib/catalog";
@@ -35,7 +35,7 @@ export function StoreCatalog() {
         {items.map((product) => (
           <article key={product.id} className="overflow-hidden rounded-3xl bg-white shadow-sm">
             <Link href={`/store/${product.id}`} className="relative block h-44 bg-green-50">
-              <Image src={product.image} alt={product.name} fill className="object-cover" sizes="400px" />
+              <SiteImage src={product.image} alt={product.name} fill className="object-cover" />
             </Link>
             <div className="p-5">
               <p className="text-xs uppercase tracking-wide text-green-600">{CATEGORY_LABEL[product.category]}</p>

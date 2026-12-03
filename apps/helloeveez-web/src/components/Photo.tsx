@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SiteImage } from "@/components/SiteImage";
 
 export function Photo({
   src,
@@ -13,7 +13,7 @@ export function Photo({
 }) {
   return (
     <div className={`relative overflow-hidden bg-slate-200 ${className}`}>
-      <Image src={src} alt={alt} fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} />
+      <SiteImage src={src} alt={alt} fill className="object-cover" priority={priority} />
     </div>
   );
 }
@@ -21,7 +21,7 @@ export function Photo({
 export function PageBanner({ title, subtitle, crumb }: { title: string; subtitle: string; crumb: string }) {
   return (
     <section className="relative isolate overflow-hidden py-20 text-white">
-      <Image src="/images/earth.jpg" alt="" fill className="object-cover" priority />
+      <SiteImage src="/images/earth.jpg" alt="" fill className="object-cover" priority />
       <div className="absolute inset-0 bg-green-950/70" />
       <div className="relative mx-auto max-w-6xl px-4">
         <p className="text-sm text-white/70">Home / {crumb}</p>

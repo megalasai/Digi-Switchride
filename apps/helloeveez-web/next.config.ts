@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../.."),
   eslint: { ignoreDuringBuilds: true },
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
+  images: { unoptimized: true },
   async rewrites() {
     const api = (process.env.API_PROXY_TARGET ?? "http://127.0.0.1:4000").replace(/\/$/, "");
     return [{ source: "/api-proxy/:path*", destination: `${api}/api/:path*` }];

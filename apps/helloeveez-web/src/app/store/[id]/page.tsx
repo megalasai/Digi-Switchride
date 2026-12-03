@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { SiteImage } from "@/components/SiteImage";
 import { useParams } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import { CATEGORY_LABEL, PRODUCTS } from "@/lib/catalog";
@@ -22,7 +22,7 @@ export default function ProductPage() {
   return (
     <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2">
       <div className="relative h-[380px] overflow-hidden rounded-[2rem] bg-green-50">
-        <Image src={product.image} alt={product.name} fill className="object-cover" />
+        <SiteImage src={product.image} alt={product.name} fill className="object-cover" />
       </div>
       <div>
         <p className="text-sm uppercase tracking-widest text-green-600">{CATEGORY_LABEL[product.category]}</p>

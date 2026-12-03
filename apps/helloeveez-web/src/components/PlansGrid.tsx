@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SiteImage } from "@/components/SiteImage";
 import { fetchPublicPlans } from "@/lib/api";
 import { planPhoto, PublicPlan, SITE } from "@/lib/site";
 
@@ -19,7 +19,7 @@ export function PlanCards({ plans, highlight }: { plans: PublicPlan[]; highlight
           }`}
         >
           <div className="relative h-40 bg-green-50">
-            <Image src={planPhoto(plan)} alt={plan.name} fill className="object-cover" sizes="320px" />
+            <SiteImage src={planPhoto(plan)} alt={plan.name} fill className="object-cover" />
           </div>
           <div className="flex flex-1 flex-col p-6">
             <p className="text-sm font-semibold uppercase tracking-wide text-green-600">{plan.billingFrequency}</p>

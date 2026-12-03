@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SiteImage } from "@/components/SiteImage";
 import { SITE } from "@/lib/site";
 
 export function Footer() {
@@ -16,7 +16,7 @@ export function Footer() {
       <footer className="bg-[#0f2a1c] text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
           <div>
-            <Image src="/logo.png" alt="" width={64} height={64} className="mb-4 h-16 w-16 rounded-2xl bg-white object-contain p-1" />
+            <SiteImage src="/logo.png" alt="" width={64} height={64} className="mb-4 h-16 w-16 rounded-2xl bg-white object-contain p-1" />
             <p className="text-sm text-white/70">Smart Mobility. Sustainable Future.</p>
             <p className="mt-3 text-sm text-white/60">{SITE.origin}</p>
             <p className="text-sm text-white/60">Business and service area: {SITE.region}</p>

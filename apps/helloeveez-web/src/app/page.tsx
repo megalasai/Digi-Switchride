@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SiteImage } from "@/components/SiteImage";
 import { Photo } from "@/components/Photo";
 import { PlansSection } from "@/components/PlansGrid";
 import { SITE } from "@/lib/site";
@@ -23,7 +23,7 @@ export default function HomePage() {
   return (
     <div>
       <section className="relative isolate min-h-[640px] overflow-hidden text-white">
-        <Image src="/images/charging.png" alt="Electric scooter charging" fill className="object-cover" priority />
+        <SiteImage src="/images/charging.png" alt="Electric scooter charging" fill className="object-cover" priority />
         <div className="absolute inset-0 bg-gradient-to-r from-green-950/90 via-green-950/70 to-green-900/25" />
         <div className="relative mx-auto flex min-h-[640px] max-w-6xl items-center px-4 py-24">
           <div className="max-w-xl">
@@ -200,7 +200,7 @@ export default function HomePage() {
       </section>
 
       <section className="relative isolate overflow-hidden py-20 text-center text-white">
-        <Image src="/images/environment.jpg" alt="" fill className="object-cover" />
+        <SiteImage src="/images/environment.jpg" alt="" fill className="object-cover" />
         <div className="absolute inset-0 bg-green-950/75" />
         <div className="relative mx-auto max-w-3xl px-4">
           <h2 className="text-4xl font-bold">Ready to ride?</h2>

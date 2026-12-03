@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { SiteImage } from "@/components/SiteImage";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
@@ -28,7 +28,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/" className="flex items-center gap-3">
-          <Image src="/logo.png" alt={SITE.name} width={52} height={52} className="h-12 w-12 object-contain" />
+          <SiteImage src="/logo.png" alt={SITE.name} width={52} height={52} className="h-12 w-12 object-contain" />
           <span className="hidden font-semibold text-green-900 sm:block">{SITE.shortName}</span>
         </Link>
         <nav className="hidden items-center gap-5 lg:flex">

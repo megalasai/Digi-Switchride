@@ -17,7 +17,7 @@ RUN npm install -w helloeveez-web --no-save lightningcss-linux-x64-gnu@1.32.0 @t
 COPY apps/helloeveez-web apps/helloeveez-web
 ARG NEXT_PUBLIC_API_URL=/api/v1
 ARG NEXT_PUBLIC_TENANT_SLUG=helloeveez
-ARG NEXT_PUBLIC_BASE_PATH=
+ARG NEXT_PUBLIC_BASE_PATH=/digi-switchride-apps-helloeveez-
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_TENANT_SLUG=$NEXT_PUBLIC_TENANT_SLUG
 ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
@@ -32,6 +32,8 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3100
 ENV HOSTNAME=0.0.0.0
+ARG NEXT_PUBLIC_BASE_PATH=/digi-switchride-apps-helloeveez-
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 COPY --from=build /app/apps/helloeveez-web/public ./apps/helloeveez-web/public
 COPY --from=build /app/apps/helloeveez-web/.next/standalone ./
 COPY --from=build /app/apps/helloeveez-web/.next/static ./apps/helloeveez-web/.next/static

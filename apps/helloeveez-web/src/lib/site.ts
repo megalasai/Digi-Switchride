@@ -21,6 +21,14 @@ export const API_BASE =
 
 export const TENANT_SLUG = process.env.NEXT_PUBLIC_TENANT_SLUG?.trim() || "helloeveez";
 
+/** App Platform mounts this site under a path on the admin hostname. Empty on helloeveez.com. */
+export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || "").trim().replace(/\/$/, "");
+
+export function asset(path: string) {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${BASE_PATH}${normalized}`;
+}
+
 export function whatsappHref(text: string) {
   return `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 }
