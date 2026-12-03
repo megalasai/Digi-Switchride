@@ -59,6 +59,11 @@ export class PayuService {
     }
     const auth = await this.accessToken();
     const merchantId = this.merchantId() || auth.merchantId;
+    if (!merchantId) {
+      throw new BadRequestException(
+        'PAYU_MERCHANT_ID is empty on the API. In DigitalOcean open app digi-switchride → component api → Environment Variables. Add PAYU_MERCHANT_ID as a plain (not encrypted/SECRET) value: the numeric Merchant ID from PayU Dashboard → Settings → Profile. Do not use the 64-character client id. Save and deploy the API.',
+      );
+    }
     const phone = input.customerPhone.replace(/\D/g, '').slice(-10);
     const body = {
       subAmount: Number(input.amount.toFixed(2)),
@@ -76,34 +81,25 @@ export class PayuService {
     };
     const headers: Record<string, string> = {
       Authorization: `Bearer ${auth.value}`,
+      Accept: 'application/json',
       'Content-Type': 'application/json',
+      merchantId,
+      mid: merchantId,
     };
-    if (merchantId) {
-      headers.merchantId = merchantId;
-      headers.mid = merchantId;
-    }
 
-    const base = this.apiUrl();
-    const attempts = [
-      `${base}/payment-links`,
-      `${base}/payment-links/`,
-      `${base}/v1/payment-links`,
-      ...(merchantId ? [`${base}/merchants/${merchantId}/payment-links`] : []),
-    ];
+    const bases = [...new Set([this.apiUrl(), 'https://oneapi.payu.in', 'https://uatoneapi.payu.in'])];
+    const paths = ['/payment-links', '/payment-link', '/v1/payment-links', `/merchants/${merchantId}/payment-links`];
     let lastError = 'PayU did not return a checkout URL';
-    for (const url of attempts) {
-      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
-      const json = (await res.json().catch(() => ({}))) as Record<string, any>;
-      const link = this.extractLink(json);
-      if (res.ok && link) return link;
-      lastError = json.message || json.error || json.error_description || JSON.stringify(json).slice(0, 300) || `PayU ${res.status}`;
-      this.logger.warn(`PayU ${url} ${res.status}: ${lastError}`);
-      if (res.ok) break;
-    }
-    if (/no route matched/i.test(lastError) || /not found/i.test(lastError)) {
-      throw new BadRequestException(
-        'PayU merchant ID is missing or the payment-links API path is wrong. Set PAYU_MERCHANT_ID from the PayU dashboard (Merchant ID) on the API service and redeploy.',
-      );
+    for (const base of bases) {
+      for (const path of paths) {
+        const url = `${base}${path}`;
+        const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+        const json = (await res.json().catch(() => ({}))) as Record<string, any>;
+        const link = this.extractLink(json);
+        if (res.ok && link) return link;
+        lastError = json.message || json.error || json.error_description || JSON.stringify(json).slice(0, 300) || `PayU ${res.status}`;
+        this.logger.warn(`PayU ${url} ${res.status}: ${lastError}`);
+      }
     }
     throw new BadRequestException(lastError);
   }
@@ -153,6 +149,7 @@ export class PayuService {
 
   private async accessToken() {
     if (this.token && this.token.expiresAt > Date.now() + 30_000) return this.token;
+    const authUrls = [...new Set([this.authUrl(), 'https://accounts.payu.in/oauth/token', 'https://uat-accounts.payu.in/oauth/token'])];
     const attempts = [
       new URLSearchParams({
         grant_type: 'client_credentials',
@@ -167,14 +164,16 @@ export class PayuService {
       }),
     ];
     let json: Record<string, any> = {};
-    for (const body of attempts) {
-      const res = await fetch(this.authUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
-      });
-      json = (await res.json().catch(() => ({}))) as Record<string, any>;
-      if (json.access_token) break;
+    outer: for (const authUrl of authUrls) {
+      for (const body of attempts) {
+        const res = await fetch(authUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        json = (await res.json().catch(() => ({}))) as Record<string, any>;
+        if (json.access_token) break outer;
+      }
     }
     if (!json.access_token) {
       this.logger.error(`PayU token failed: ${JSON.stringify(json).slice(0, 400)}`);

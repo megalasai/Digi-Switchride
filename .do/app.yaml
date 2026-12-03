@@ -137,9 +137,11 @@ services:
       - key: PAYU_API_URL
         scope: RUN_TIME
         value: "https://oneapi.payu.in"
+      # Set this in the DigitalOcean UI (api component), not as SECRET: App Platform empty SECRETs stay blank.
+      # PayU Dashboard → Settings → Profile → Merchant ID (digits only).
       - key: PAYU_MERCHANT_ID
         scope: RUN_TIME
-        type: SECRET
+        type: GENERAL
 
   - name: admin
     dockerfile_path: apps/admin-web/Dockerfile
