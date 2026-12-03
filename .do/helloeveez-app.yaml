@@ -18,6 +18,9 @@ ingress:
 
 services:
   - name: web
+    # Must be repo root. The Dockerfile copies the workspace lockfile and
+    # sibling package.json files. Do not set this to apps/helloeveez-web.
+    source_dir: /
     dockerfile_path: apps/helloeveez-web/Dockerfile
     github:
       repo: megalasai/Digi-Switchride

@@ -15,7 +15,7 @@ GitHub  →  App 1 (digi-switchride):  admin :3000  +  api :4000  +  location :4
 ## App Platform (production)
 
 1. Keep the existing app from `.do/app.yaml` (api, admin, location). Do **not** add `helloeveez-web` there.
-2. **Apps → Create App → App Spec** and paste `.do/helloeveez-app.yaml` (same GitHub repo `megalasai/Digi-Switchride`, branch `cursor/nestjs-mongodb-platform-scaffold`).
+2. **Apps → Create App → App Spec** and paste `.do/helloeveez-app.yaml` (same GitHub repo `megalasai/Digi-Switchride`, branch `cursor/nestjs-mongodb-platform-scaffold`). If you created the app from GitHub instead of the spec, set **Source Directory** to `/` (repository root), not `apps/helloeveez-web`. A context of `apps/helloeveez-web` fails with `package-lock.json: no such file`.
 3. After the first deploy, copy the `*.ondigitalocean.app` URL and confirm home + `/plans` load.
 4. **Settings → Domains**: add `helloeveez.com` and `www.helloeveez.com`. Point DNS A/CNAME as DigitalOcean shows. Let’s Encrypt is issued on that app.
 5. `NEXT_PUBLIC_API_URL` must be the **public** API (`https://fleetel-switchride-pmxt5.ondigitalocean.app/api/v1`). It is baked at Docker **build** time. Changing it requires a rebuild/redeploy of **helloeveez-web**.
