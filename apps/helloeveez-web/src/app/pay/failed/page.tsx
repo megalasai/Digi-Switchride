@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { SupportLinks } from "@/components/SupportLinks";
 
 export default function PayFailedPage() {

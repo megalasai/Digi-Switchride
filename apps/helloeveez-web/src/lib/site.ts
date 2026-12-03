@@ -29,6 +29,14 @@ export function asset(path: string) {
   return `${BASE_PATH}${normalized}`;
 }
 
+export function pagePath(href: string) {
+  if (!href.startsWith("/")) return href;
+  if (!BASE_PATH) return href;
+  if (href === BASE_PATH || href.startsWith(`${BASE_PATH}/`)) return href;
+  if (href === "/") return `${BASE_PATH}/`;
+  return `${BASE_PATH}${href}`;
+}
+
 export function whatsappHref(text: string) {
   return `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 }

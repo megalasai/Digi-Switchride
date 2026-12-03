@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { SITE } from "@/lib/site";
 
 export function SupportLinks({ className = "" }: { className?: string }) {

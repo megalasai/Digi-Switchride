@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { PageBanner, Photo } from "@/components/Photo";
 import { SITE } from "@/lib/site";
 

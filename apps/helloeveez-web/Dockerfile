@@ -39,5 +39,5 @@ COPY --from=build /app/apps/helloeveez-web/.next/standalone ./
 COPY --from=build /app/apps/helloeveez-web/.next/static ./apps/helloeveez-web/.next/static
 EXPOSE 3100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
-  CMD node -e "const b=(process.env.NEXT_PUBLIC_BASE_PATH||'').replace(/\\/$/,''); fetch('http://127.0.0.1:'+(process.env.PORT||3100)+b+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3100)+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "apps/helloeveez-web/server.js"]

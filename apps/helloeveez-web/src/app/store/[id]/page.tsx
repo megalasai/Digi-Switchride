@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { SiteImage } from "@/components/SiteImage";
 import { useParams } from "next/navigation";
 import { useCart } from "@/components/CartProvider";

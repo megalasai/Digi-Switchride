@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { SiteImage } from "@/components/SiteImage";
 import { Photo } from "@/components/Photo";
 import { PlansSection } from "@/components/PlansGrid";

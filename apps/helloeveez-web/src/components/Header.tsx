@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { SiteImage } from "@/components/SiteImage";
 import { usePathname } from "next/navigation";
 import { useState } from "react";

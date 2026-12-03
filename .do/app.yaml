@@ -32,7 +32,7 @@ ingress:
           prefix: /digi-switchride-apps-helloeveez-
       component:
         name: helloeveez
-        preserve_path_prefix: true
+        rewrite: /
     - match:
         path:
           prefix: /
@@ -201,7 +201,7 @@ services:
     instance_count: 1
     instance_size_slug: basic-xxs
     health_check:
-      http_path: /digi-switchride-apps-helloeveez-
+      http_path: /
       initial_delay_seconds: 60
     envs:
       - key: NODE_ENV

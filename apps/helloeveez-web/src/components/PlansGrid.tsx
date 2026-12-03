@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/AppLink";
 import { SiteImage } from "@/components/SiteImage";
 import { fetchPublicPlans } from "@/lib/api";
 import { planPhoto, PublicPlan, SITE } from "@/lib/site";
