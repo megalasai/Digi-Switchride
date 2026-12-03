@@ -10,7 +10,7 @@ type PayuLink = { id: string; url: string };
 @Injectable()
 export class PayuService {
   private readonly logger = new Logger(PayuService.name);
-  private token: { value: string; expiresAt: number } | null = null;
+  private token: { value: string; expiresAt: number; merchantId: string } | null = null;
 
   constructor(
     private config: ConfigService,
@@ -57,7 +57,9 @@ export class PayuService {
     if (!(input.amount > 0)) {
       throw new BadRequestException('PayU requires a payable amount. Contact helloeveez for custom fleet pricing.');
     }
-    const token = await this.accessToken();
+    const auth = await this.accessToken();
+    const merchantId = this.merchantId() || auth.merchantId;
+    const phone = input.customerPhone.replace(/\D/g, '').slice(-10);
     const body = {
       subAmount: Number(input.amount.toFixed(2)),
       isAmountFilledByCustomer: false,
@@ -69,17 +71,25 @@ export class PayuService {
       customer: {
         name: input.customerName,
         email: input.customerEmail,
-        phone: input.customerPhone,
+        phone,
       },
     };
     const headers: Record<string, string> = {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${auth.value}`,
       'Content-Type': 'application/json',
     };
-    const merchantId = this.merchantId();
-    if (merchantId) headers.merchantId = merchantId;
+    if (merchantId) {
+      headers.merchantId = merchantId;
+      headers.mid = merchantId;
+    }
 
-    const attempts = [`${this.apiUrl()}/payment-links`, `${this.apiUrl()}/paymentLinks`];
+    const base = this.apiUrl();
+    const attempts = [
+      `${base}/payment-links`,
+      `${base}/payment-links/`,
+      `${base}/v1/payment-links`,
+      ...(merchantId ? [`${base}/merchants/${merchantId}/payment-links`] : []),
+    ];
     let lastError = 'PayU did not return a checkout URL';
     for (const url of attempts) {
       const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -87,7 +97,13 @@ export class PayuService {
       const link = this.extractLink(json);
       if (res.ok && link) return link;
       lastError = json.message || json.error || json.error_description || JSON.stringify(json).slice(0, 300) || `PayU ${res.status}`;
-      this.logger.warn(`PayU ${url} failed: ${lastError}`);
+      this.logger.warn(`PayU ${url} ${res.status}: ${lastError}`);
+      if (res.ok) break;
+    }
+    if (/no route matched/i.test(lastError) || /not found/i.test(lastError)) {
+      throw new BadRequestException(
+        'PayU merchant ID is missing or the payment-links API path is wrong. Set PAYU_MERCHANT_ID from the PayU dashboard (Merchant ID) on the API service and redeploy.',
+      );
     }
     throw new BadRequestException(lastError);
   }
@@ -136,39 +152,50 @@ export class PayuService {
   }
 
   private async accessToken() {
-    if (this.token && this.token.expiresAt > Date.now() + 30_000) return this.token.value;
-    const body = new URLSearchParams({
-      grant_type: 'client_credentials',
-      client_id: this.clientId(),
-      client_secret: this.clientSecret(),
-      scope: 'create_payment_links',
-    });
-    let res = await fetch(this.authUrl(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body,
-    });
-    let json = (await res.json().catch(() => ({}))) as Record<string, any>;
-    if (!res.ok || !json.access_token) {
-      const fallback = new URLSearchParams({
+    if (this.token && this.token.expiresAt > Date.now() + 30_000) return this.token;
+    const attempts = [
+      new URLSearchParams({
         grant_type: 'client_credentials',
         client_id: this.clientId(),
         client_secret: this.clientSecret(),
-      });
-      res = await fetch(this.authUrl(), {
+        scope: 'create_payment_links read_payment_links',
+      }),
+      new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: this.clientId(),
+        client_secret: this.clientSecret(),
+      }),
+    ];
+    let json: Record<string, any> = {};
+    for (const body of attempts) {
+      const res = await fetch(this.authUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: fallback,
+        body,
       });
       json = (await res.json().catch(() => ({}))) as Record<string, any>;
+      if (json.access_token) break;
     }
     if (!json.access_token) {
       this.logger.error(`PayU token failed: ${JSON.stringify(json).slice(0, 400)}`);
       throw new BadRequestException(json.error_description || json.error || 'PayU authentication failed');
     }
     const ttl = Number(json.expires_in || 3000) * 1000;
-    this.token = { value: json.access_token, expiresAt: Date.now() + ttl };
-    return this.token.value;
+    this.token = {
+      value: json.access_token,
+      expiresAt: Date.now() + ttl,
+      merchantId: String(json.merchantId || json.merchant_id || json.mid || merchantFromJwt(json.access_token) || ''),
+    };
+    return this.token;
+  }
+}
+
+function merchantFromJwt(token: string) {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1] || '', 'base64url').toString());
+    return payload.merchantId || payload.merchant_id || payload.mid || payload.client_mid || '';
+  } catch {
+    return '';
   }
 }
 

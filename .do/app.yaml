@@ -137,6 +137,9 @@ services:
       - key: PAYU_API_URL
         scope: RUN_TIME
         value: "https://oneapi.payu.in"
+      - key: PAYU_MERCHANT_ID
+        scope: RUN_TIME
+        type: SECRET
 
   - name: admin
     dockerfile_path: apps/admin-web/Dockerfile

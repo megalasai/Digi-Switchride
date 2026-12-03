@@ -979,6 +979,10 @@ export class PublicCheckoutDto {
   @MaxLength(80)
   fullName!: string;
 
+  @Transform(({ value }) => {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.slice(-10);
+  })
   @IsString()
   @Matches(INDIA_MOBILE_PATTERN)
   phone!: string;
