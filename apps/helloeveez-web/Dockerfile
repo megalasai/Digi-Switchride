@@ -17,8 +17,10 @@ RUN npm install -w helloeveez-web --no-save lightningcss-linux-x64-gnu@1.32.0 @t
 COPY apps/helloeveez-web apps/helloeveez-web
 ARG NEXT_PUBLIC_API_URL=/api/v1
 ARG NEXT_PUBLIC_TENANT_SLUG=helloeveez
+ARG NEXT_PUBLIC_BASE_PATH=
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_TENANT_SLUG=$NEXT_PUBLIC_TENANT_SLUG
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS=--max-old-space-size=1536
 ENV NODE_ENV=production
@@ -35,5 +37,5 @@ COPY --from=build /app/apps/helloeveez-web/.next/standalone ./
 COPY --from=build /app/apps/helloeveez-web/.next/static ./apps/helloeveez-web/.next/static
 EXPOSE 3100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3100)+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "const b=(process.env.NEXT_PUBLIC_BASE_PATH||'').replace(/\\/$/,''); fetch('http://127.0.0.1:'+(process.env.PORT||3100)+b+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "apps/helloeveez-web/server.js"]

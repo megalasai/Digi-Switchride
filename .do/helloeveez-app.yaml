@@ -39,6 +39,10 @@ services:
         value: "3100"
       - key: HOSTNAME
         value: "0.0.0.0"
+      # Empty so CSS/images load from `/` on this app's own hostname.
+      - key: NEXT_PUBLIC_BASE_PATH
+        scope: BUILD_AND_RUN_TIME
+        value: ""
       - key: NEXT_PUBLIC_API_URL
         scope: BUILD_AND_RUN_TIME
         value: "/api/v1"

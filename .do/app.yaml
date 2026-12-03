@@ -29,6 +29,12 @@ ingress:
         rewrite: /
     - match:
         path:
+          prefix: /digi-switchride-apps-helloeveez-
+      component:
+        name: helloeveez
+        preserve_path_prefix: true
+    - match:
+        path:
           prefix: /
       component:
         name: admin
@@ -181,3 +187,38 @@ services:
         value: /app/apps/location/data/india.sqlite
       - key: LOCATION_CORS_ORIGIN
         value: "*"
+
+  # Public helloeveez site on this hostname (styles need NEXT_PUBLIC_BASE_PATH).
+  # Prefer a second app (.do/helloeveez-app.yaml) for helloeveez.com at `/`.
+  - name: helloeveez
+    source_dir: /
+    dockerfile_path: apps/helloeveez-web/Dockerfile
+    github:
+      repo: megalasai/Digi-Switchride
+      branch: cursor/nestjs-mongodb-platform-scaffold
+      deploy_on_push: true
+    http_port: 3100
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    health_check:
+      http_path: /digi-switchride-apps-helloeveez-
+      initial_delay_seconds: 60
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3100"
+      - key: HOSTNAME
+        value: "0.0.0.0"
+      - key: NEXT_PUBLIC_API_URL
+        scope: BUILD_AND_RUN_TIME
+        value: "/api/v1"
+      - key: NEXT_PUBLIC_TENANT_SLUG
+        scope: BUILD_AND_RUN_TIME
+        value: helloeveez
+      - key: NEXT_PUBLIC_BASE_PATH
+        scope: BUILD_AND_RUN_TIME
+        value: "/digi-switchride-apps-helloeveez-"
+      - key: API_PROXY_TARGET
+        scope: RUN_TIME
+        value: "http://api:4000"
