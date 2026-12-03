@@ -217,7 +217,7 @@ export class BookingsService {
         status: booking.status,
         bookingType: booking.bookingType,
         estimatedAmount: booking.estimatedAmount,
-        message: 'Booking received. Pay with PayU to confirm.',
+        message: 'Booking received. Book & Pay to confirm.',
       };
     });
   }

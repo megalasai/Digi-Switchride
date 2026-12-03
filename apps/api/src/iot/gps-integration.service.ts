@@ -10,7 +10,7 @@ import { TenantsService } from '../tenants/tenants.service';
 export const DEFAULT_TRACK360_URL = 'https://prod-s1.track360.net.in/api/v1/auth/pull_api';
 
 const GPS_USERNAME_TENANTS: Record<string, string[]> = {
-  helloev1: ['hello ev', 'helloev', 'helloeveez', 'web-and-mobile'],
+  helloev1: ['hello ev', 'helloev', 'helloeveez', 'https-helloeveez-com', 'web-and-mobile'],
 };
 
 export type GpsIntegrationUpsert = {

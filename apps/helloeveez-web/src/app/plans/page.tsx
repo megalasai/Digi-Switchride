@@ -10,7 +10,7 @@ export default function PlansPage() {
     <div>
       <PageBanner
         title="helloeveez plans"
-        subtitle={`Daily, weekly, monthly and fleet rental in ${SITE.city}. Book and pay with PayU on helloeveez.com.`}
+        subtitle={`Daily, weekly, monthly and fleet rental in ${SITE.city}. Book & Pay on helloeveez.com.`}
         crumb="Plans"
       />
       <PlansSection />

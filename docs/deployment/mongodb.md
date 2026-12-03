@@ -109,7 +109,9 @@ mongorestore --uri="mongodb://127.0.0.1:27017/switchride" --drop backups/mongodb
 
 | Collection | Purpose | Main fields |
 |------------|---------|-------------|
-| `tenants` | Parent Fleetel + tenant companies | `slug`, `name`, `contactEmail`, `status` Active\|Suspended, `isDefault`, `kind` Parent\|Tenant, `notes` |
+| `tenants` | Parent Fleetel + tenant companies | `slug`, `slugAliases[]`, `name`, `contactEmail`, `status` Active\|Suspended, `isDefault`, `kind` Parent\|Tenant, `notes` |
+
+Helloeveez company slug is **`helloeveez`**. If a tenant was created as `https-helloeveez-com`, API boot (and `npm run mongo:rename-helloeveez`) renames it in place and keeps the old value in `slugAliases` so login, website, GPS and existing `tenantId` data keep working.
 | `admin_users` | Portal users | `email`, `passwordHash`, `fullName`, `role`, `isActive`, `hubIds[]`, `tenantId` |
 | `customers` | Riders | `username`, `passwordHash`, `phone`, `email`, `fullName`, `kycStatus`, `accountStatus`, `assignedVehicleId`, `rentalPlanId`, `walletBalance`, `referralCode`, `tenantId` |
 | `kyc_submissions` | KYC docs | `customerId`, `documentType`, `fileUrl`, `status`, `reason`, `tenantId` |

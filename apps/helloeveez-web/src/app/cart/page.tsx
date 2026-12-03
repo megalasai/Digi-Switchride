@@ -129,7 +129,7 @@ function CartInner() {
         <p className="mt-4 text-lg font-bold">Total ₹{totals.total.toLocaleString("en-IN")}</p>
       </div>
       <form onSubmit={checkout} className="grid gap-3 rounded-3xl bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-bold">Pay with PayU</h2>
+        <h2 className="text-xl font-bold">Book & Pay</h2>
         <input required name="name" defaultValue={cart.account?.name} placeholder="Full name" className="rounded-xl border px-3 py-2" />
         <input required name="phone" defaultValue={cart.account?.phone} placeholder="Mobile" className="rounded-xl border px-3 py-2" />
         <input required type="email" name="email" defaultValue={cart.account?.email} placeholder="Email" className="rounded-xl border px-3 py-2" />
@@ -142,7 +142,7 @@ function CartInner() {
         {needGst ? <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="GSTIN" className="rounded-xl border px-3 py-2" /> : null}
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <button disabled={loading} className="btn-green justify-center disabled:opacity-60">
-          {loading ? "Opening PayU…" : `Pay ₹${totals.total.toLocaleString("en-IN")} with PayU`}
+          {loading ? "Opening payment…" : `Book & Pay · ₹${totals.total.toLocaleString("en-IN")}`}
         </button>
         <SupportLinks />
       </form>

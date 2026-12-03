@@ -120,7 +120,7 @@ function BookFormFields() {
       {error ? <p className="md:col-span-2 text-sm text-red-600">{error}</p> : null}
       <p className="md:col-span-2 text-sm font-semibold text-green-900">Payment: PayU only</p>
       <button disabled={loading || !payable} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
-        {loading ? "Opening PayU…" : payable ? `Pay with PayU${selected?.charges ? ` · ₹${selected.charges.toLocaleString("en-IN")}` : ""}` : "Contact us for this plan"}
+        {loading ? "Opening payment…" : payable ? `Book & Pay${selected?.charges ? ` · ₹${selected.charges.toLocaleString("en-IN")}` : ""}` : "Contact us for this plan"}
       </button>
       <SupportLinks className="md:col-span-2" />
     </form>

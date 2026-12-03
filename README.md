@@ -15,6 +15,7 @@ Aligned with [DigiTrack](https://github.com) stack:
 | **Customer iOS** | Swift + SwiftUI |
 | **Location API** | Standalone Fastify + SQLite (`apps/location`) |
 | **Telemetry API** | Standalone Fastify + SQLite (`apps/telemetry`) |
+| **Helloeveez site** | Next.js 15 (`apps/helloeveez-web`) — **separate** deploy from admin |
 
 See [docs/architecture/overview.md](docs/architecture/overview.md) for full details.
 
@@ -26,8 +27,11 @@ apps/
   location/             # India reverse-geocoding API (hosted separately)
   telemetry/            # GPS telemetry API (hosted separately, like location)
   admin-web/            # Next.js admin portal
-  customer-android/     # Kotlin + Jetpack Compose
-  customer-ios/         # Swift + SwiftUI
+  customer-android/     # Kotlin + Jetpack Compose (MoventraX rider)
+  customer-ios/         # Swift + SwiftUI (MoventraX rider)
+  helloeveez-android/   # Helloeveez rider (copy of customer-android; do not overwrite original)
+  helloeveez-ios/       # Helloeveez rider (copy of customer-ios)
+  helloeveez-web/       # Public helloeveez.com site (own App Platform app, port 3100)
 libs/
   shared/               # Shared TypeScript types (@digi-switchride/shared)
 iot/
@@ -66,6 +70,7 @@ npm run dev
 # Or run individually
 npm run dev:api
 npm run dev:admin
+npm run dev:helloeveez   # http://localhost:3100 — public helloeveez site
 ```
 
 API runs at `http://localhost:4000/api` — routes are prefixed `/api/v1/...`

@@ -1,7 +1,21 @@
-# Optional second App Platform app for the Hello EV marketing site.
-# Create separately so it does not take `/` from the MoventraX admin portal.
+# Separate App Platform app for the public helloeveez.com site.
+# Do not add this service to .do/app.yaml — admin already owns path prefix `/`.
+# Create: Apps → Create → App Spec → paste this file (same GitHub repo/branch).
+# Then Settings → Domains → add helloeveez.com and www.helloeveez.com.
+
 name: helloeveez-web
 region: blr
+features:
+  - buildpack-stack=ubuntu-22
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /
+      component:
+        name: web
+
 services:
   - name: web
     dockerfile_path: apps/helloeveez-web/Dockerfile
@@ -14,15 +28,20 @@ services:
     instance_size_slug: basic-xxs
     health_check:
       http_path: /
-      initial_delay_seconds: 30
+      initial_delay_seconds: 40
     envs:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "3100"
       - key: HOSTNAME
-        value: 0.0.0.0
+        value: "0.0.0.0"
       - key: NEXT_PUBLIC_API_URL
-        value: "https://fleetel-switchride-pmxt5.ondigitalocean.app/api/v1"
+        scope: BUILD_AND_RUN_TIME
+        value: "/api/v1"
+      - key: API_PROXY_TARGET
+        scope: RUN_TIME
+        value: "https://fleetel-switchride-pmxt5.ondigitalocean.app"
       - key: NEXT_PUBLIC_TENANT_SLUG
+        scope: BUILD_AND_RUN_TIME
         value: helloeveez

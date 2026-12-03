@@ -51,6 +51,24 @@ services:
     ports:
       - "3000:3000"
 
+  helloeveez:
+    build:
+      context: ../..
+      dockerfile: apps/helloeveez-web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: /api/v1
+        NEXT_PUBLIC_TENANT_SLUG: helloeveez
+    restart: unless-stopped
+    environment:
+      PORT: "3100"
+      HOSTNAME: 0.0.0.0
+      API_PROXY_TARGET: http://api:4000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3100:3100"
+
   location:
     build:
       context: ../..
@@ -120,6 +138,7 @@ services:
       - api
       - location
       - telemetry
+      - helloeveez
 
 volumes:
   mongo_data:

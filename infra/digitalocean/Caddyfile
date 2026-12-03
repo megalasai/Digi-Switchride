@@ -20,3 +20,8 @@ telemetry.{$POC_DOMAIN} {
 	encode gzip
 	reverse_proxy telemetry:4200
 }
+
+helloeveez.{$POC_DOMAIN} {
+	encode gzip
+	reverse_proxy helloeveez:3100
+}

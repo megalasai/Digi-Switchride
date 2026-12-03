@@ -29,7 +29,7 @@ export function PlanCards({ plans, highlight }: { plans: PublicPlan[]; highlight
             {plan.eligibility ? <p className="mt-3 text-sm text-slate-600">{plan.eligibility}</p> : null}
             {plan.terms ? <p className="mt-2 text-sm text-slate-500">{plan.terms}</p> : null}
             <Link href={`/book?plan=${encodeURIComponent(plan.id)}`} className="btn-green mt-6 justify-center">
-              {plan.charges ? "Book & pay with PayU" : "Get a quote"}
+              {plan.charges ? "Book & Pay" : "Get a quote"}
             </Link>
           </div>
         </article>

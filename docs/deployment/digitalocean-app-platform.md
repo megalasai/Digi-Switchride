@@ -33,7 +33,7 @@ App Platform added a **Functions** component because it saw a top-level `package
    Or **Settings → Components** → open the Functions component → **Destroy Component**.
 3. Shared TypeScript now lives in `libs/shared`. `packages/` only has a tiny `_noop/ping` so a leftover Functions component can finish building instead of crashing on TypeScript.
 
-Keep only **Web Service** Dockerfiles: API, admin, location. No Functions.
+Keep only **Web Service** Dockerfiles: API, admin, location on the first app. The helloeveez public site is a **second** app (`.do/helloeveez-app.yaml`). No Functions.
 
 **B. Node buildpack (app named like Digi-Switchride, not Functions):** `A build script exited with a non-zero exit code` after ~50s is almost always **Next.js OOM** on a small builder, or **devDependencies omitted** (`nest` / `tsc` not found). Root `npm run build` now compiles **shared + API only**. Admin is a separate Dockerfile service. `.npmrc` sets `production=false` so TypeScript/Nest are installed during build.
 
@@ -50,13 +50,21 @@ In **Create App**, if DigitalOcean suggests a Functions resource from `packages/
 
 ## App Platform: what to put on it
 
-Create one App with three **Web Services** (Dockerfile, repo `megalasai/Digi-Switchride`):
+Create **two** App Platform apps from the same GitHub repo:
+
+**App 1** — import `.do/app.yaml` (admin owns `/`):
 
 | Component | Dockerfile | HTTP port | Instances (POC) |
 |-----------|------------|-----------|-----------------|
 | `api` | `apps/api/Dockerfile` | 4000 | 1 × basic-xxs |
 | `admin` | `apps/admin-web/Dockerfile` | 3000 | 1 × basic-xxs |
 | `location` | `apps/location/Dockerfile` | 4100 | 1 × basic-xs (first boot seeds India SQLite) |
+
+**App 2** — import `.do/helloeveez-app.yaml` (public site owns `/`, attach helloeveez.com). Details: [helloeveez-web.md](helloeveez-web.md).
+
+| Component | Dockerfile | HTTP port | Instances (POC) |
+|-----------|------------|-----------|-----------------|
+| `web` | `apps/helloeveez-web/Dockerfile` | 3100 | 1 × basic-xxs |
 
 Env on **api**:
 
@@ -79,7 +87,8 @@ Location on App Platform: first deploy downloads/seeds `india.sqlite` (can take 
 **Hybrid:**
 
 ```
-GitHub  →  App Platform:  admin :3000  +  api :4000  +  location :4100
+GitHub  →  App Platform app 1:  admin :3000  +  api :4000  +  location :4100
+        →  App Platform app 2:  helloeveez-web :3100  (helloeveez.com)
                  |
                  |  private VPC
                  v

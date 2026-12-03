@@ -8,6 +8,10 @@ export class Tenant {
   @Prop({ required: true, unique: true, trim: true, lowercase: true })
   slug!: string;
 
+  /** Previous slugs that still resolve to this company (login, website, GPS, webhooks). */
+  @Prop({ type: [String], default: [] })
+  slugAliases?: string[];
+
   @Prop({ required: true, trim: true })
   name!: string;
 

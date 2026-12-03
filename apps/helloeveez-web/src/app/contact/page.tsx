@@ -27,7 +27,7 @@ export default function ContactPage() {
           </div>
         </div>
         <div>
-          <h2 className="mb-4 text-2xl font-bold">Book and pay with PayU</h2>
+          <h2 className="mb-4 text-2xl font-bold">Book & Pay</h2>
           <BookForm />
         </div>
       </section>

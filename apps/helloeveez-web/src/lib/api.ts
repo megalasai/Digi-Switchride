@@ -10,10 +10,21 @@ async function publicFetch(path: string, init?: RequestInit) {
     },
     cache: "no-store",
   });
-  const data = await res.json().catch(() => ({}));
+  const text = await res.text();
+  const data = (() => {
+    try {
+      return text ? JSON.parse(text) : {};
+    } catch {
+      return { message: text };
+    }
+  })();
   if (!res.ok) {
-    const message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
-    throw new Error(message || `Request failed (${res.status})`);
+    const raw = Array.isArray(data.message) ? data.message.join(", ") : data.message || text;
+    const message = String(raw || `Request failed (${res.status})`);
+    if (/cannot post/i.test(message)) {
+      throw new Error("Payment API is not running. Start the MoventraX API on port 4000 and try Book & Pay again.");
+    }
+    throw new Error(message);
   }
   return data;
 }

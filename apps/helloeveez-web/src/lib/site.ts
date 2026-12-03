@@ -15,8 +15,9 @@ export const SITE = {
 };
 
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  (typeof window === "undefined" ? "http://127.0.0.1:4000/api/v1" : "https://fleetel-switchride-pmxt5.ondigitalocean.app/api/v1");
+  typeof window === "undefined"
+    ? process.env.NEXT_PUBLIC_API_URL?.trim() || "http://127.0.0.1:4000/api/v1"
+    : "/api/v1";
 
 export const TENANT_SLUG = process.env.NEXT_PUBLIC_TENANT_SLUG?.trim() || "helloeveez";
 

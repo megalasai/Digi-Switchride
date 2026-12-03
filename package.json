@@ -21,13 +21,15 @@
     "build:admin": "npm run build -w admin-web",
     "build:helloeveez": "npm run build -w helloeveez-web",
     "build:http": "npm run build && npm run build:admin",
-    "build:all": "npm run build:http && npm run build -w @digi-switchride/location && npm run build -w @digi-switchride/telemetry",
+    "build:all": "npm run build:http && npm run build:helloeveez && npm run build -w @digi-switchride/location && npm run build -w @digi-switchride/telemetry",
+    "start:helloeveez": "npm run start -w helloeveez-web",
     "start": "node apps/api/dist/main.js",
     "poc:up": "docker compose -f infra/digitalocean/docker-compose.poc.yml --env-file infra/digitalocean/.env.poc up -d --build",
     "poc:down": "docker compose -f infra/digitalocean/docker-compose.poc.yml --env-file infra/digitalocean/.env.poc down",
     "poc:logs": "docker compose -f infra/digitalocean/docker-compose.poc.yml logs -f --tail=100",
     "mongo:backup": "node scripts/mongo-backup.mjs backups/mongodb/switchride-latest",
     "mongo:restore": "node scripts/mongo-restore.mjs backups/mongodb/switchride-latest",
+    "mongo:rename-helloeveez": "node scripts/rename-helloeveez-slug.mjs",
     "lint": "npm run lint -w @digi-switchride/api && npm run lint -w admin-web"
   },
   "devDependencies": {

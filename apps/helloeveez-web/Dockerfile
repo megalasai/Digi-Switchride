@@ -1,5 +1,7 @@
 # Build from repository root:
 #   docker build -f apps/helloeveez-web/Dockerfile -t helloeveez-web .
+# Deploy as its own App Platform app (.do/helloeveez-app.yaml), not as a
+# fourth component on the admin/api/location app (that app already uses `/`).
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
@@ -11,10 +13,14 @@ COPY apps/telemetry/package.json apps/telemetry/package.json
 COPY libs/shared/package.json libs/shared/package.json
 ENV NODE_ENV=development
 RUN npm ci -w helloeveez-web --include=dev --include=optional
+RUN npm install -w helloeveez-web --no-save lightningcss-linux-x64-gnu@1.32.0 @tailwindcss/oxide-linux-x64-gnu@4.3.3 || true
 COPY apps/helloeveez-web apps/helloeveez-web
+ARG NEXT_PUBLIC_API_URL=/api/v1
+ARG NEXT_PUBLIC_TENANT_SLUG=helloeveez
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_TENANT_SLUG=$NEXT_PUBLIC_TENANT_SLUG
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_API_URL=https://fleetel-switchride-pmxt5.ondigitalocean.app/api/v1
-ENV NEXT_PUBLIC_TENANT_SLUG=helloeveez
+ENV NODE_OPTIONS=--max-old-space-size=1536
 ENV NODE_ENV=production
 RUN npm run build -w helloeveez-web
 

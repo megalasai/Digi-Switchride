@@ -50,7 +50,7 @@ export const api = {
   publicTenants: () => request<{ items: TenantOrg[] }>("/tenants/current", {}, { public: true }),
   createTenant: (data: { name: string; slug: string; contactEmail?: string; notes?: string }) =>
     request<TenantOrg>("/admin/tenants", { method: "POST", body: JSON.stringify(data) }),
-  updateTenant: (id: string, data: { name?: string; contactEmail?: string; status?: string; notes?: string }) =>
+  updateTenant: (id: string, data: { name?: string; slug?: string; contactEmail?: string; status?: string; notes?: string }) =>
     request<TenantOrg>(`/admin/tenants/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteTenant: (id: string) => request<{ deleted: boolean }>(`/admin/tenants/${id}`, { method: "DELETE" }),
   adminUsers: () => request<{ items: AdminUser[] }>("/admin/users"),
@@ -372,6 +372,7 @@ export interface GeoPlace {
 export interface TenantOrg {
   id: string;
   slug: string;
+  slugAliases?: string[];
   name: string;
   contactEmail?: string;
   status: string;

@@ -28,7 +28,7 @@ export default function TenantsPage() {
     setError("");
     try {
       if (editId) {
-        await api.updateTenant(editId, { name: form.name, contactEmail: form.contactEmail, notes: form.notes });
+        await api.updateTenant(editId, { name: form.name, slug: form.slug, contactEmail: form.contactEmail, notes: form.notes });
         setSuccess("Organization updated");
       } else {
         await api.createTenant(form);
@@ -54,11 +54,9 @@ export default function TenantsPage() {
         <FormPanel title={editId ? "Edit tenant" : "New tenant company"}>
           <form onSubmit={save} className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Name"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></Field>
-            {!editId && (
-              <Field label="Slug" hint="Short unique id for this company (lowercase, hyphens). Used on login to pick the org, branding/logo URLs, GPS and payment routing, and the X-Tenant-Slug header. Example: hello-ev">
-                <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required />
-              </Field>
-            )}
+            <Field label="Slug" hint="Short unique id for this company (lowercase, hyphens). Used on login, the website, branding/logo URLs, GPS and payment routing, and the X-Tenant-Slug header. Changing it keeps the same company id so riders, vehicles and bookings stay attached. Example: helloeveez">
+              <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required />
+            </Field>
             <Field label="Contact email"><Input type="email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} /></Field>
             <Field label="Notes"><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             <div className="md:col-span-2 flex gap-2">
