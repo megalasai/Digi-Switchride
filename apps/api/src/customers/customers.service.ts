@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException, BadRequestException, OnModuleInit } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException, BadRequestException, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Customer, CustomerDocument, KycSubmission, KycSubmissionDocument } from '../schemas/customer.schema';
@@ -127,7 +127,9 @@ export class KycService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    await this.backfillRiderKycStatuses();
+    void this.backfillRiderKycStatuses().catch((error) =>
+      Logger.warn(`KYC status backfill skipped: ${error instanceof Error ? error.message : error}`, 'CustomersService'),
+    );
   }
 
   async submit(customerId: string, documentType: string, documentNumber?: string, blobUrl?: string) {

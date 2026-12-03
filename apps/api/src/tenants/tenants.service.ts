@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model } from 'mongoose';
 import { Tenant, TenantDocument } from '../schemas/tenant.schema';
@@ -64,8 +64,12 @@ export class TenantsService implements OnModuleInit {
     await this.ensureParentCompany();
     const tenant = await this.ensureDefaultTenant();
     this.defaultId = tenant._id.toString();
-    await this.backfill(this.defaultId);
-    await this.ensureHelloeveezSlug();
+    void this.backfill(this.defaultId).catch((error) =>
+      Logger.warn(`Tenant backfill skipped: ${error instanceof Error ? error.message : error}`, TenantsService.name),
+    );
+    void this.ensureHelloeveezSlug().catch((error) =>
+      Logger.warn(`Helloeveez slug migrate skipped: ${error instanceof Error ? error.message : error}`, TenantsService.name),
+    );
   }
 
   async ensureParentCompany() {

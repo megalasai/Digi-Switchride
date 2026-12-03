@@ -30,8 +30,10 @@ async function bootstrap() {
 
   const port = Number(config.get('PORT') ?? 4000);
   await app.listen(port, '0.0.0.0');
-  console.log(`MoventraX API running on http://localhost:${port}/api`);
-  console.log(`  LAN access: http://<your-ip>:${port}/api/v1  (use ipconfig / ifconfig)`);
+  console.log(`MoventraX API listening on 0.0.0.0:${port}/api`);
 }
 
-bootstrap();
+bootstrap().catch((err) => {
+  console.error('API failed to start', err);
+  process.exit(1);
+});
