@@ -37,7 +37,7 @@ export default function SolutionsPage() {
             <div className="mt-6 space-y-4">
               {[
                 ["Choose your service", "Select your required EV solution or rental package."],
-                ["Book online", "Complete the booking form — it is sent into MoventraX."],
+                ["Book online", "Complete the form and pay with PayU. Questions: WhatsApp, call or Contact us."],
                 ["Vehicle delivery", "Receive your EV or schedule a service appointment."],
                 ["Ongoing support", "Enjoy continuous maintenance and customer support."],
               ].map(([title, text]) => (

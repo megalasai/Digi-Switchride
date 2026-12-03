@@ -14,7 +14,7 @@ export default function ContactPage() {
           <Photo src="/images/about-company.jpg" alt="helloeveez office" className="mb-6 h-52 rounded-[1.5rem]" />
           <div className="grid gap-4 sm:grid-cols-2">
             {[
-              ["Office address", SITE.city],
+              ["Office address", SITE.region],
               ["Phone number", SITE.phoneDisplay],
               ["Email address", SITE.email],
               ["Working hours", SITE.hours],
@@ -27,7 +27,7 @@ export default function ContactPage() {
           </div>
         </div>
         <div>
-          <h2 className="mb-4 text-2xl font-bold">Send us a booking request</h2>
+          <h2 className="mb-4 text-2xl font-bold">Book and pay with PayU</h2>
           <BookForm />
         </div>
       </section>

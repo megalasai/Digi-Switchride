@@ -1,6 +1,9 @@
 # DigitalOcean App Platform — one HTTP port per web service.
 # Import this spec (Apps → Create → App Spec) or add three Dockerfile
-# components. Do not put admin + API on one component.
+# components: api, admin, location.
+# The public helloeveez.com site is a *second* app: `.do/helloeveez-app.yaml`.
+# Do not add helloeveez-web here — admin already owns path prefix `/`.
+# Do not put admin + API on one component.
 # Do not add a Functions component (`packages/` is not Functions).
 
 name: digi-switchride
@@ -74,7 +77,7 @@ services:
         value: Admin@123
       - key: CORS_ORIGIN
         scope: RUN_TIME
-        value: "https://fleetel-switchride-pmxt5.ondigitalocean.app"
+        value: "https://fleetel-switchride-pmxt5.ondigitalocean.app,https://helloeveez.com,https://www.helloeveez.com"
       # Rider Android/iOS apps use this public URL (build-time): …/api/v1 — see docs/deployment/mobile-rider-app.md
       - key: LOCATION_SERVICE_URL
         scope: RUN_TIME
@@ -94,8 +97,7 @@ services:
         value: Admin@123
       - key: WHATSAPP_TOKEN
         scope: RUN_TIME
-        type: GENERAL
-        value: EAAN1fp4dC8oBTMupUpxVZA237nOxrOh3r2CFfHhJhTYwZAHyanyAqTbZBMHYcQbZBq7PwxNmihfEanZC78kvarImb6fvtsw3kXmaAab3aUydSvgPI1Ccb1VVNyakx9vY0LqmRZC6AANqeaGY012V7ls0WaihrAhCo7xZBXPhAlpTLdA29P55F3SBZBo5DNDk9qH9psRANZA973HuvzSiS1161RUAHCGhtTH59QZCdpNe799BbRjSHIi1RaaDFIaSrJZCEXw6NHzZBRK2cOq0ghCB61WO
+        type: SECRET
       - key: WHATSAPP_PHONE_NUMBER_ID
         scope: RUN_TIME
         type: GENERAL
@@ -109,6 +111,23 @@ services:
       - key: PUBLIC_APP_URL
         scope: RUN_TIME
         value: "https://fleetel-switchride-pmxt5.ondigitalocean.app"
+      - key: HELLOEVEEZ_WEB_URL
+        scope: RUN_TIME
+        value: "https://helloeveez.com"
+      - key: PAYU_CLIENT_ID
+        scope: RUN_TIME
+        type: SECRET
+        value: 61a74337f511a9f90873ec3830a8aa22df38a7f5f623c936488fd54c3a87f630
+      - key: PAYU_CLIENT_SECRET
+        scope: RUN_TIME
+        type: SECRET
+        value: c3a77f169a5b2335abaa7663fe3f48241a23cdc7d788ddcde40986b876c1e640
+      - key: PAYU_AUTH_URL
+        scope: RUN_TIME
+        value: "https://accounts.payu.in/oauth/token"
+      - key: PAYU_API_URL
+        scope: RUN_TIME
+        value: "https://oneapi.payu.in"
 
   - name: admin
     dockerfile_path: apps/admin-web/Dockerfile

@@ -18,24 +18,27 @@ export function Footer() {
           <div>
             <Image src="/logo.png" alt="" width={64} height={64} className="mb-4 h-16 w-16 rounded-2xl bg-white object-contain p-1" />
             <p className="text-sm text-white/70">Smart Mobility. Sustainable Future.</p>
+            <p className="mt-3 text-sm text-white/60">{SITE.origin}</p>
+            <p className="text-sm text-white/60">Business and service area: {SITE.region}</p>
           </div>
           <div>
             <h3 className="mb-4 font-semibold">Quick links</h3>
             <ul className="space-y-2 text-sm text-white/75">
               <li><Link href="/">Home</Link></li>
-              <li><Link href="/about">About</Link></li>
-              <li><Link href="/solutions">Solutions</Link></li>
-              <li><Link href="/plans">Plans</Link></li>
-              <li><Link href="/why-ev">Why EV</Link></li>
-              <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/plans">Rent</Link></li>
+              <li><Link href="/store">Store</Link></li>
+              <li><Link href="/battery">Battery</Link></li>
+              <li><Link href="/fleet">Fleet</Link></li>
+              <li><Link href="/service">Service</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="mb-4 font-semibold">Solutions</h3>
+            <h3 className="mb-4 font-semibold">helloeveez</h3>
             <ul className="space-y-2 text-sm text-white/75">
-              <li><Link href="/solutions">Battery swapping</Link></li>
-              <li><Link href="/solutions">EV leasing</Link></li>
-              <li><Link href="/solutions">Fleet</Link></li>
+              <li><Link href="/about">About</Link></li>
+              <li><Link href="/why-ev">Why EV</Link></li>
+              <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/account">Account</Link></li>
             </ul>
           </div>
           <div className="text-sm text-white/75">
@@ -43,9 +46,10 @@ export function Footer() {
             <p>{SITE.phoneDisplay}</p>
             <p>{SITE.email}</p>
             <p>{SITE.city}</p>
+            <p>{SITE.hours}</p>
           </div>
         </div>
-        <p className="border-t border-white/10 py-4 text-center text-xs text-white/50">© 2026 helloeveez. All rights reserved.</p>
+        <p className="border-t border-white/10 py-4 text-center text-xs text-white/50">© 2026 helloeveez · {SITE.origin}. All rights reserved.</p>
       </footer>
     </>
   );

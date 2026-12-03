@@ -1,12 +1,20 @@
-import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import type { Response } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminGuard } from '../auth/admin.guard';
-import { WebsiteBookingDto } from '../auth/dto/admin-auth.dto';
+import { PublicCheckoutDto, WebsiteBookingDto } from '../auth/dto/admin-auth.dto';
 import { BookingsService } from './bookings.service';
+import { PayuService } from '../payments/payu.service';
+import { ConfigService } from '@nestjs/config';
+import { readSecret } from '../config/secrets';
 
 @Controller('v1/public')
 export class PublicWebsiteBookingsController {
-  constructor(private bookingsService: BookingsService) {}
+  constructor(
+    private bookingsService: BookingsService,
+    private payu: PayuService,
+    private config: ConfigService,
+  ) {}
 
   @Get('plans')
   listPlans() {
@@ -16,6 +24,20 @@ export class PublicWebsiteBookingsController {
   @Post('bookings')
   createFromWebsite(@Body() body: WebsiteBookingDto) {
     return this.bookingsService.createWebsiteBooking(body);
+  }
+
+  @Post('checkout')
+  checkout(@Body() body: PublicCheckoutDto) {
+    return this.bookingsService.createPublicPayuCheckout(body);
+  }
+
+  @Get('payu/return')
+  async payuReturn(@Query() query: Record<string, string>, @Res() res: Response) {
+    const result = await this.payu.markFromReturn(query);
+    const origin = readSecret(this.config, 'HELLOEVEEZ_WEB_URL', 'https://helloeveez.com').replace(/\/$/, '');
+    const path = result.paid ? '/pay/success' : '/pay/failed';
+    const ref = result.bookingId || result.paymentId || query.ref || '';
+    return res.redirect(`${origin}${path}?ref=${encodeURIComponent(String(ref))}`);
   }
 }
 

@@ -11,8 +11,11 @@ import { IoTService } from '../iot/iot.service';
 import { hubAllowed } from '../common/hub-scope';
 import { currentTenantId, runWithoutTenant } from '../common/tenant-als';
 import { runInWriteTenant } from '../common/tenant-write';
+import { ConfigService } from '@nestjs/config';
 import { EngagementService } from '../engagement/engagement.service';
 import { WhatsAppService } from '../engagement/whatsapp.service';
+import { PayuService } from '../payments/payu.service';
+import { readSecret } from '../config/secrets';
 
 @Injectable()
 export class BookingsService {
@@ -27,6 +30,8 @@ export class BookingsService {
     private iotService: IoTService,
     private whatsapp: WhatsAppService,
     private engagement: EngagementService,
+    private payu: PayuService,
+    private config: ConfigService,
   ) {}
 
   async create(customerId: string, vehicleId: string, bookingType: BookingType, promoCode?: string) {
@@ -208,12 +213,99 @@ export class BookingsService {
 
       return {
         id: booking._id.toString(),
+        customerId: customer._id.toString(),
         status: booking.status,
         bookingType: booking.bookingType,
         estimatedAmount: booking.estimatedAmount,
-        message: 'Booking received. helloeveez will confirm your vehicle shortly in MoventraX.',
+        message: 'Booking received. Pay with PayU to confirm.',
       };
     });
+  }
+
+  async createPublicPayuCheckout(data: {
+    kind: 'rental' | 'store';
+    fullName: string;
+    phone: string;
+    email: string;
+    city?: string;
+    bookingType?: BookingType;
+    planId?: string;
+    planName?: string;
+    startDate?: string;
+    vehiclePreference?: string;
+    notes?: string;
+    amount?: number;
+    items?: { name: string; qty: number; price: number }[];
+    address?: string;
+    gstin?: string;
+    coupon?: string;
+  }) {
+    const apiPublic = readSecret(this.config, 'PUBLIC_APP_URL', 'http://localhost:4000').replace(/\/$/, '');
+    const booking = await this.createWebsiteBooking({
+      fullName: data.fullName,
+      phone: data.phone,
+      email: data.email,
+      city: data.city,
+      bookingType: data.bookingType || 'Daily',
+      planId: data.planId,
+      planName: data.planName,
+      startDate: data.startDate,
+      vehiclePreference: data.vehiclePreference,
+      notes: [
+        data.kind === 'store' ? 'Store order' : 'Rental booking',
+        data.address ? `Address: ${data.address}` : null,
+        data.gstin ? `GSTIN: ${data.gstin}` : null,
+        data.coupon ? `Coupon: ${data.coupon}` : null,
+        data.items?.length
+          ? data.items.map((i) => `${i.qty} x ${i.name} @ ${i.price}`).join(', ')
+          : null,
+        data.notes,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+        .slice(0, 500),
+    });
+    const itemTotal = data.items?.reduce((sum, i) => sum + i.qty * i.price, 0) ?? 0;
+    const amount = Number(data.amount || itemTotal || booking.estimatedAmount || 0);
+    if (!(amount > 0)) {
+      throw new BadRequestException('This plan needs a custom quote. Use Contact us, call, or WhatsApp.');
+    }
+    const invoiceNumber = `HEV${booking.id.slice(-10)}`.toUpperCase();
+    const callback = `${apiPublic}/api/v1/public/payu/return?tenantSlug=helloeveez&ref=${booking.id}`;
+    const successUrl = `${callback}&status=success`;
+    const failureUrl = `${callback}&status=failure`;
+    const link = await this.payu.createCheckout({
+      amount,
+      description: data.planName || (data.kind === 'store' ? 'helloeveez store' : 'helloeveez rental'),
+      invoiceNumber,
+      customerName: data.fullName.trim(),
+      customerEmail: data.email.trim().toLowerCase(),
+      customerPhone: data.phone,
+      successUrl,
+      failureUrl,
+    });
+    await this.paymentModel.create({
+      customerId: booking.customerId || 'website',
+      bookingId: booking.id,
+      amount,
+      currency: 'INR',
+      status: 'Created',
+      gatewayProvider: 'PayU',
+      method: 'PayU',
+      gatewayOrderId: link.id || invoiceNumber,
+      reference: invoiceNumber,
+    });
+    if (amount !== booking.estimatedAmount) {
+      await this.bookingModel.updateOne({ _id: booking.id }, { $set: { estimatedAmount: amount } });
+    }
+    return {
+      ...booking,
+      amount,
+      provider: 'PayU',
+      checkoutUrl: link.url,
+      invoiceNumber,
+      message: 'Redirecting to PayU.',
+    };
   }
 
   async get(bookingId: string) {

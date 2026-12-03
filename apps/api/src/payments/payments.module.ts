@@ -11,6 +11,7 @@ import { EngagementModule } from '../engagement/engagement.module';
 import { PaymentsController, AdminController } from './payments.controller';
 import { DashboardService, PaymentsService, PromotionsService, ReportsService } from './payments.service';
 import { PaymentGatewayService } from './gateway.service';
+import { PayuService } from './payu.service';
 import { PaymentGateway, PaymentGatewaySchema } from '../schemas/payment-gateway.schema';
 import { TenantsModule } from '../tenants/tenants.module';
 
@@ -33,7 +34,7 @@ import { TenantsModule } from '../tenants/tenants.module';
     ]),
   ],
   controllers: [PaymentsController, AdminController],
-  providers: [PaymentsService, PromotionsService, ReportsService, DashboardService, PaymentGatewayService],
-  exports: [PaymentsService, PromotionsService, ReportsService, DashboardService, PaymentGatewayService],
+  providers: [PaymentsService, PromotionsService, ReportsService, DashboardService, PaymentGatewayService, PayuService],
+  exports: [PaymentsService, PromotionsService, ReportsService, DashboardService, PaymentGatewayService, PayuService],
 })
 export class PaymentsModule {}

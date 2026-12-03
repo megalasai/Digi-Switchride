@@ -49,6 +49,9 @@ export default function HomePage() {
               <Link href="/plans" className="btn-outline">
                 Explore plans
               </Link>
+              <Link href="/store" className="btn-outline">
+                EV store
+              </Link>
             </div>
           </div>
         </div>
@@ -93,6 +96,22 @@ export default function HomePage() {
       </section>
 
       <PlansSection />
+
+      <section className="bg-white py-16">
+        <div className="mx-auto max-w-6xl px-4 text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Business in {SITE.city}</p>
+          <h2 className="mt-2 text-4xl font-bold">Fleet and store, only from helloeveez.com</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-slate-600">
+            Delivery fleets, battery subscriptions for your own vehicle, spare parts and roadside support — all quoted and
+            fulfilled by helloeveez in Bengaluru.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/fleet" className="btn-green">Fleet quote</Link>
+            <Link href="/store" className="rounded-full bg-green-950 px-6 py-3 font-semibold text-white">Shop scooters & parts</Link>
+            <Link href="/service" className="rounded-full border border-green-700 px-6 py-3 font-semibold text-green-900">Service & roadside</Link>
+          </div>
+        </div>
+      </section>
 
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-4">

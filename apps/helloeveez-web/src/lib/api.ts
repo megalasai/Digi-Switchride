@@ -1,12 +1,26 @@
 import { API_BASE, FALLBACK_PLANS, PublicPlan, TENANT_SLUG } from "./site";
 
+async function publicFetch(path: string, init?: RequestInit) {
+  const res = await fetch(`${API_BASE}${path}${path.includes("?") ? "&" : "?"}tenantSlug=${encodeURIComponent(TENANT_SLUG)}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Tenant-Slug": TENANT_SLUG,
+      ...(init?.headers || {}),
+    },
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
+    throw new Error(message || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
 export async function fetchPublicPlans(): Promise<PublicPlan[]> {
   try {
-    const res = await fetch(`${API_BASE}/public/plans?tenantSlug=${encodeURIComponent(TENANT_SLUG)}`, {
-      headers: { "X-Tenant-Slug": TENANT_SLUG },
-      cache: "no-store",
-    });
-    const data = await res.json().catch(() => ({}));
+    const data = await publicFetch("/public/plans");
     const items = Array.isArray(data.items) ? (data.items as PublicPlan[]) : [];
     return items.length ? items : FALLBACK_PLANS;
   } catch {
@@ -14,30 +28,26 @@ export async function fetchPublicPlans(): Promise<PublicPlan[]> {
   }
 }
 
-export async function submitWebsiteBooking(body: {
+export async function startPayuCheckout(body: {
+  kind: "rental" | "store";
   fullName: string;
   phone: string;
-  email?: string;
+  email: string;
   city?: string;
-  bookingType: string;
+  bookingType?: string;
   startDate?: string;
   vehiclePreference?: string;
   notes?: string;
   planId?: string;
   planName?: string;
+  amount?: number;
+  items?: { name: string; qty: number; price: number }[];
+  address?: string;
+  gstin?: string;
+  coupon?: string;
 }) {
-  const res = await fetch(`${API_BASE}/public/bookings?tenantSlug=${encodeURIComponent(TENANT_SLUG)}`, {
+  return publicFetch("/public/checkout", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Tenant-Slug": TENANT_SLUG,
-    },
     body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
-    throw new Error(message || `Could not send booking (${res.status})`);
-  }
-  return data as { id: string; status: string; message: string };
+  }) as Promise<{ id: string; checkoutUrl: string; amount: number; invoiceNumber: string; message: string }>;
 }

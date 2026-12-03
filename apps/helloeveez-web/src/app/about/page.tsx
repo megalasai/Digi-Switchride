@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBanner, Photo } from "@/components/Photo";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About Us" };
 
@@ -27,7 +28,8 @@ export default function AboutPage() {
           <p className="mt-4 text-slate-600">
             helloeveez is a modern electric mobility company dedicated to making sustainable transportation affordable,
             accessible and reliable. We specialise in EV bike rentals, fleet management, refurbishment, maintenance and
-            complete after-sales support for individuals, businesses, delivery partners and fleet operators across India.
+            complete after-sales support for individuals, businesses, delivery partners and fleet operators in Bengaluru
+            ({SITE.origin}).
           </p>
           <p className="mt-4 text-slate-600">
             Our mission is to accelerate EV adoption with high-quality services, innovative ownership models and dependable

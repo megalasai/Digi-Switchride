@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/Photo";
 import { PlansSection } from "@/components/PlansGrid";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Plans" };
 
@@ -9,7 +10,7 @@ export default function PlansPage() {
     <div>
       <PageBanner
         title="helloeveez plans"
-        subtitle="Choose daily, weekly, monthly or fleet rental. Booking sends the selected plan into MoventraX."
+        subtitle={`Daily, weekly, monthly and fleet rental in ${SITE.city}. Book and pay with PayU on helloeveez.com.`}
         crumb="Plans"
       />
       <PlansSection />

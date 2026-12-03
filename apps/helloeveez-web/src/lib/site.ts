@@ -1,13 +1,17 @@
 export const SITE = {
   name: "helloeveez",
   shortName: "helloeveez",
+  legalName: "Hello EV Solutions",
   tagline: "Smart Mobility for a Sustainable Future",
+  origin: "https://helloeveez.com",
   phoneDisplay: "+91 861 859 86 83",
   phoneTel: "+918618598683",
   email: "info@helloeveez.com",
   city: "Bengaluru",
+  region: "Bengaluru, Karnataka",
   hours: "Monday – Saturday, 9:00 AM – 7:00 PM",
   whatsapp: "https://wa.me/918618598683",
+  whatsappNumber: "918618598683",
 };
 
 export const API_BASE =
@@ -15,6 +19,10 @@ export const API_BASE =
   (typeof window === "undefined" ? "http://127.0.0.1:4000/api/v1" : "https://fleetel-switchride-pmxt5.ondigitalocean.app/api/v1");
 
 export const TENANT_SLUG = process.env.NEXT_PUBLIC_TENANT_SLUG?.trim() || "helloeveez";
+
+export function whatsappHref(text: string) {
+  return `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+}
 
 export type PublicPlan = {
   id: string;
@@ -33,7 +41,7 @@ export const FALLBACK_PLANS: PublicPlan[] = [
     charges: 350,
     durationDays: 1,
     billingFrequency: "Daily",
-    eligibility: "Personal commute and trial rides",
+    eligibility: "Personal commute and trial rides in Bengaluru",
     terms: "Battery swapping included. Helmet provided.",
   },
   {
@@ -42,7 +50,7 @@ export const FALLBACK_PLANS: PublicPlan[] = [
     charges: 1800,
     durationDays: 7,
     billingFrequency: "Weekly",
-    eligibility: "Delivery partners and short contracts",
+    eligibility: "Delivery partners and short contracts in Bengaluru",
     terms: "Free maintenance during the rental week.",
   },
   {
@@ -51,7 +59,7 @@ export const FALLBACK_PLANS: PublicPlan[] = [
     charges: 5999,
     durationDays: 30,
     billingFrequency: "Monthly",
-    eligibility: "Riders and small fleets",
+    eligibility: "Riders and small fleets in Bengaluru",
     terms: "Unlimited battery swaps. Own-it path available after 200 days.",
   },
   {
@@ -60,7 +68,24 @@ export const FALLBACK_PLANS: PublicPlan[] = [
     charges: 0,
     durationDays: 30,
     billingFrequency: "Monthly",
-    eligibility: "Logistics, campus and corporate fleets",
-    terms: "Custom pricing. Includes service and swap network access.",
+    eligibility: "Logistics, campus and corporate fleets in Bengaluru",
+    terms: "Custom pricing from helloeveez. Includes service and swap network access.",
   },
 ];
+
+export const PLAN_PHOTOS: Record<string, string> = {
+  daily: "/images/scooter.png",
+  weekly: "/images/charging.png",
+  monthly: "/images/why-ev.jpg",
+  fleet: "/images/about-company.jpg",
+};
+
+export function planPhoto(plan: PublicPlan) {
+  const key = plan.id.toLowerCase();
+  if (PLAN_PHOTOS[key]) return PLAN_PHOTOS[key];
+  const freq = plan.billingFrequency.toLowerCase();
+  if (freq.includes("day") || freq.includes("daily")) return PLAN_PHOTOS.daily;
+  if (freq.includes("week")) return PLAN_PHOTOS.weekly;
+  if (freq.includes("month")) return PLAN_PHOTOS.monthly;
+  return PLAN_PHOTOS.fleet;
+}

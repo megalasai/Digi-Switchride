@@ -2,8 +2,9 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { fetchPublicPlans, submitWebsiteBooking } from "@/lib/api";
-import { FALLBACK_PLANS, PublicPlan } from "@/lib/site";
+import { fetchPublicPlans, startPayuCheckout } from "@/lib/api";
+import { SupportLinks } from "@/components/SupportLinks";
+import { FALLBACK_PLANS, PublicPlan, SITE } from "@/lib/site";
 
 function bookingTypeFromPlan(plan: PublicPlan | undefined) {
   const freq = plan?.billingFrequency || "";
@@ -26,7 +27,6 @@ function BookFormFields() {
   const preset = search.get("plan") || "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [plans, setPlans] = useState<PublicPlan[]>(FALLBACK_PLANS);
   const [planId, setPlanId] = useState(preset);
 
@@ -37,31 +37,37 @@ function BookFormFields() {
     });
   }, [preset]);
 
+  const selected = plans.find((p) => p.id === planId);
+  const payable = Boolean(selected?.charges);
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setSuccess("");
     const form = new FormData(event.currentTarget);
-    const selected = plans.find((p) => p.id === planId);
+    if (!payable) {
+      setError("This plan needs a custom quote. Use WhatsApp, call, or Contact us.");
+      return;
+    }
     setLoading(true);
     try {
-      const result = await submitWebsiteBooking({
+      const result = await startPayuCheckout({
+        kind: "rental",
         fullName: String(form.get("fullName") || ""),
         phone: String(form.get("phone") || ""),
-        email: String(form.get("email") || "") || undefined,
-        city: String(form.get("city") || "") || "Bengaluru",
+        email: String(form.get("email") || ""),
+        city: String(form.get("city") || SITE.city) || undefined,
         bookingType: bookingTypeFromPlan(selected),
         planId: selected?.id,
         planName: selected?.name,
         startDate: String(form.get("startDate") || "") || undefined,
         vehiclePreference: String(form.get("vehiclePreference") || "") || undefined,
         notes: String(form.get("notes") || "") || undefined,
+        amount: selected?.charges,
       });
-      setSuccess(result.message || "Booking sent to MoventraX.");
-      event.currentTarget.reset();
+      if (!result.checkoutUrl) throw new Error("PayU did not return a payment page");
+      window.location.href = result.checkoutUrl;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send booking");
-    } finally {
+      setError(err instanceof Error ? err.message : "Could not start PayU checkout");
       setLoading(false);
     }
   }
@@ -93,11 +99,11 @@ function BookFormFields() {
       </label>
       <label className="grid gap-1 text-sm">
         Email
-        <input type="email" name="email" className="rounded-xl border border-slate-200 px-3 py-2" />
+        <input required type="email" name="email" className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
       <label className="grid gap-1 text-sm">
         City
-        <input name="city" defaultValue="Bengaluru" className="rounded-xl border border-slate-200 px-3 py-2" />
+        <input name="city" defaultValue={SITE.city} className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
       <label className="grid gap-1 text-sm">
         Preferred start
@@ -112,10 +118,11 @@ function BookFormFields() {
         <textarea name="notes" rows={3} className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
       {error ? <p className="md:col-span-2 text-sm text-red-600">{error}</p> : null}
-      {success ? <p className="md:col-span-2 text-sm text-green-700">{success}</p> : null}
-      <button disabled={loading} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
-        {loading ? "Sending to MoventraX…" : "Book this helloeveez plan"}
+      <p className="md:col-span-2 text-sm font-semibold text-green-900">Payment: PayU only</p>
+      <button disabled={loading || !payable} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
+        {loading ? "Opening PayU…" : payable ? `Pay with PayU${selected?.charges ? ` · ₹${selected.charges.toLocaleString("en-IN")}` : ""}` : "Contact us for this plan"}
       </button>
+      <SupportLinks className="md:col-span-2" />
     </form>
   );
 }

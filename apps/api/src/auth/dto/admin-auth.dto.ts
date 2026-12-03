@@ -953,3 +953,96 @@ export class WebsiteBookingDto {
   @MaxLength(500)
   notes?: string;
 }
+
+export class PublicCheckoutItemDto {
+  @IsString()
+  @MaxLength(120)
+  name!: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(1)
+  qty!: number;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  price!: number;
+}
+
+export class PublicCheckoutDto {
+  @IsIn(['rental', 'store'])
+  kind!: 'rental' | 'store';
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  fullName!: string;
+
+  @IsString()
+  @Matches(INDIA_MOBILE_PATTERN)
+  phone!: string;
+
+  @IsEmail()
+  email!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  city?: string;
+
+  @IsOptional()
+  @IsIn(['Hourly', 'Daily', 'Weekly', 'Monthly'])
+  bookingType?: 'Hourly' | 'Daily' | 'Weekly' | 'Monthly';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  planId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  planName?: string;
+
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  vehiclePreference?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  amount?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PublicCheckoutItemDto)
+  items?: PublicCheckoutItemDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  gstin?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  coupon?: string;
+}

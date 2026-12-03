@@ -7,6 +7,7 @@ import { Vehicle, VehicleSchema } from '../schemas/fleet.schema';
 import { RentalPlan, RentalPlanSchema } from '../schemas/rental.schema';
 import { IoTModule } from '../iot/iot.module';
 import { EngagementModule } from '../engagement/engagement.module';
+import { PaymentsModule } from '../payments/payments.module';
 import { BookingsController, BookingsAdminController, PublicWebsiteBookingsController } from './bookings.controller';
 import { BookingsService } from './bookings.service';
 
@@ -24,6 +25,7 @@ import { BookingsService } from './bookings.service';
     ]),
     IoTModule,
     EngagementModule,
+    PaymentsModule,
   ],
   controllers: [PublicWebsiteBookingsController, BookingsController, BookingsAdminController],
   providers: [BookingsService],
