@@ -226,7 +226,7 @@ services:
         value: "/digi-switchride-apps-helloeveez-"
       - key: NEXT_PUBLIC_IOS_APP_URL
         scope: BUILD_AND_RUN_TIME
-        value: "https://helloeveez.com/app"
+        value: "https://fleetel-switchride-pmxt5.ondigitalocean.app/digi-switchride-apps-helloeveez-/app"
       - key: API_PROXY_TARGET
         scope: RUN_TIME
         value: "http://api:4000"

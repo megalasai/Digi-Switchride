@@ -6,7 +6,7 @@ export default function PayFailedPage() {
     <section className="mx-auto max-w-xl px-4 py-20 text-center">
       <h1 className="text-3xl font-bold">Payment not completed</h1>
       <p className="mt-4 text-slate-600">
-        PayU did not complete this payment. Try again from Book EV or the store, or reach helloeveez if you need help.
+        UPI payment was not completed. Scan the QR on Book EV or the store, or reach helloeveez if you need help.
       </p>
       <SupportLinks className="mt-6" />
       <div className="mt-8 flex justify-center gap-3">

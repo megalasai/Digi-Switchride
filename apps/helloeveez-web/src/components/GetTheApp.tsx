@@ -7,6 +7,7 @@ import {
   appLinksMessage,
   asset,
   iosAppShareUrl,
+  pagePath,
   whatsappToNumberHref,
 } from "@/lib/site";
 
@@ -15,7 +16,8 @@ export function androidDownloadHref() {
 }
 
 export function iosDownloadHref() {
-  return iosAppShareUrl();
+  if (/apps\.apple\.com|testflight\.apple\.com/i.test(SITE.iosAppUrl)) return SITE.iosAppUrl;
+  return pagePath("/app");
 }
 
 function AndroidButton({ className }: { className?: string }) {

@@ -15,8 +15,8 @@ export const SITE = {
   upiId: "helloeveezpvtltd@nyes",
   upiName: "HELLOEVEEZ PVT LTD",
   androidApk: "/app/helloeveez.apk",
-  /** App Store, TestFlight, or public iOS landing page. */
-  iosAppUrl: (process.env.NEXT_PUBLIC_IOS_APP_URL || "https://helloeveez.com/app").trim(),
+  /** App Store or TestFlight when published. Empty uses this site's /app page. */
+  iosAppUrl: (process.env.NEXT_PUBLIC_IOS_APP_URL || "").trim(),
 };
 
 export function upiPayHref(amount?: number, note?: string) {
@@ -57,12 +57,22 @@ export function whatsappHref(text: string) {
   return `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
+function publicOrigin() {
+  if (typeof window !== "undefined") return window.location.origin;
+  return SITE.origin;
+}
+
+function isAppleStoreUrl(url: string) {
+  return /apps\.apple\.com|testflight\.apple\.com/i.test(url);
+}
+
 export function androidAppShareUrl() {
-  return `${SITE.origin}${SITE.androidApk}`;
+  return `${publicOrigin()}${asset(SITE.androidApk)}`;
 }
 
 export function iosAppShareUrl() {
-  return SITE.iosAppUrl || `${SITE.origin}/app`;
+  if (SITE.iosAppUrl && isAppleStoreUrl(SITE.iosAppUrl)) return SITE.iosAppUrl;
+  return `${publicOrigin()}${pagePath("/app")}`;
 }
 
 export function appLinksMessage() {
