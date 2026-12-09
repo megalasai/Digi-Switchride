@@ -79,6 +79,8 @@ export function appLinksMessage() {
   return [
     "Helloeveez apps",
     "",
+    "For Ride, please download the Helloeveez app and register your profile.",
+    "",
     `Android: ${androidAppShareUrl()}`,
     `iOS: ${iosAppShareUrl()}`,
     "",

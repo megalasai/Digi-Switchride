@@ -10,7 +10,7 @@ export default function AppDownloadPage() {
     <div>
       <PageBanner
         title="Helloeveez rider apps"
-        subtitle="Download Helloeveez for Android or iOS. Book, ride, pay with UPI and manage your EV from your phone."
+        subtitle="For Ride, please download the Helloeveez app and register your profile."
         crumb="Apps"
       />
       <section className="mx-auto max-w-4xl px-4 py-16">

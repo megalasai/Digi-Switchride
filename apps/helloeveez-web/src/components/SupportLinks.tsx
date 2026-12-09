@@ -13,6 +13,10 @@ export function SupportLinks({ className = "" }: { className?: string }) {
         Call {SITE.phoneDisplay}
       </a>
       {" · "}
+      <Link className="font-semibold text-green-800" href="/enquire">
+        Enquiry
+      </Link>
+      {" · "}
       <Link className="font-semibold text-green-800" href="/contact">
         Contact us
       </Link>

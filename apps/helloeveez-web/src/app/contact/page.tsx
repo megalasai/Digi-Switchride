@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BookForm } from "@/components/BookForm";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { PageBanner, Photo } from "@/components/Photo";
 import { SITE } from "@/lib/site";
 
@@ -26,9 +27,16 @@ export default function ContactPage() {
             ))}
           </div>
         </div>
-        <div>
-          <h2 className="mb-4 text-2xl font-bold">Book & Pay</h2>
-          <BookForm />
+        <div className="grid gap-10">
+          <div>
+            <h2 className="mb-2 text-2xl font-bold">Enquiry (no payment)</h2>
+            <EnquiryForm />
+          </div>
+          <div>
+            <h2 className="mb-2 text-2xl font-bold">Book & Pay</h2>
+            <p className="mb-4 text-sm text-slate-600">Pay with UPI, then upload KYC and submit the booking request.</p>
+            <BookForm />
+          </div>
         </div>
       </section>
     </div>

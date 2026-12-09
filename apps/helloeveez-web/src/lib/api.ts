@@ -50,11 +50,30 @@ export async function createWebsiteBooking(body: {
   notes?: string;
   planId?: string;
   planName?: string;
+  enquiry?: boolean;
 }) {
   return publicFetch("/public/bookings", {
     method: "POST",
     body: JSON.stringify(body),
-  }) as Promise<{ id: string; status: string; estimatedAmount?: number; message: string; verificationUrl?: string }>;
+  }) as Promise<{
+    id: string;
+    status: string;
+    estimatedAmount?: number;
+    message: string;
+    verificationUrl?: string;
+    enquiry?: boolean;
+  }>;
+}
+
+export async function submitWebsiteKyc(
+  bookingId: string,
+  phone: string,
+  documents: { documentType: string; documentNumber?: string; blobUrl: string }[],
+) {
+  return publicFetch(`/public/bookings/${encodeURIComponent(bookingId)}/kyc`, {
+    method: "POST",
+    body: JSON.stringify({ phone, documents }),
+  }) as Promise<{ id: string; status: string; kycStatus: string; message: string }>;
 }
 
 export async function confirmWebsitePayment(bookingId: string, phone: string) {

@@ -926,8 +926,14 @@ export class WebsiteBookingDto {
   @MaxLength(80)
   city?: string;
 
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  enquiry?: boolean;
+
+  @ValidateIf((o: WebsiteBookingDto) => !o.enquiry)
   @IsIn(['Hourly', 'Daily', 'Weekly', 'Monthly'])
-  bookingType!: 'Hourly' | 'Daily' | 'Weekly' | 'Monthly';
+  bookingType?: 'Hourly' | 'Daily' | 'Weekly' | 'Monthly';
 
   @IsOptional()
   @IsString()
@@ -958,6 +964,34 @@ export class WebsiteBookingPaidDto {
   @IsString()
   @Matches(INDIA_MOBILE_PATTERN)
   phone!: string;
+}
+
+export class WebsiteKycDocumentDto {
+  @IsIn(['Aadhaar', 'PAN', 'DrivingLicence', 'Selfie'])
+  documentType!: 'Aadhaar' | 'PAN' | 'DrivingLicence' | 'Selfie';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  documentNumber?: string;
+
+  @IsString()
+  @MinLength(20)
+  @MaxLength(7_000_000)
+  blobUrl!: string;
+}
+
+export class WebsiteBookingKycDto {
+  @IsString()
+  @Matches(INDIA_MOBILE_PATTERN)
+  phone!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(4)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteKycDocumentDto)
+  documents!: WebsiteKycDocumentDto[];
 }
 
 export class PublicCheckoutItemDto {

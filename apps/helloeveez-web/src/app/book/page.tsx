@@ -10,7 +10,7 @@ export default function BookPage() {
     <div>
       <PageBanner
         title="Book your EV"
-        subtitle="Book on this page or in the Helloeveez Android and iOS apps. For questions use WhatsApp, call, or Contact us."
+        subtitle="Book on this page: pay with UPI, upload KYC, then submit the request. For questions with no payment, use Enquiry."
         crumb="Book"
       />
       <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-10 sm:py-16 lg:grid-cols-2">

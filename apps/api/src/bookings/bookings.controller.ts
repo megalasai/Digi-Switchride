@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Post, Query, Req, Res, UseGuards } from '
 import type { Response } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminGuard } from '../auth/admin.guard';
-import { PublicCheckoutDto, WebsiteBookingDto, WebsiteBookingPaidDto } from '../auth/dto/admin-auth.dto';
+import { PublicCheckoutDto, WebsiteBookingDto, WebsiteBookingKycDto, WebsiteBookingPaidDto } from '../auth/dto/admin-auth.dto';
 import { BookingsService } from './bookings.service';
 import { PayuService } from '../payments/payu.service';
 import { ConfigService } from '@nestjs/config';
@@ -29,6 +29,11 @@ export class PublicWebsiteBookingsController {
   @Post('bookings/:id/paid')
   confirmPaid(@Param('id') id: string, @Body() body: WebsiteBookingPaidDto) {
     return this.bookingsService.confirmWebsitePaid(id, body.phone);
+  }
+
+  @Post('bookings/:id/kyc')
+  submitKyc(@Param('id') id: string, @Body() body: WebsiteBookingKycDto) {
+    return this.bookingsService.submitWebsiteKyc(id, body.phone, body.documents);
   }
 
   @Post('checkout')

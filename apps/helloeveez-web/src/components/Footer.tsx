@@ -38,6 +38,7 @@ export function Footer() {
               <li><Link href="/about">About</Link></li>
               <li><Link href="/why-ev">Why EV</Link></li>
               <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/enquire">Enquiry (no payment)</Link></li>
               <li><Link href="/account">Account</Link></li>
               <li><Link href="/app">Download Android & iOS</Link></li>
               <li><Link href="/app#android">Android app</Link></li>

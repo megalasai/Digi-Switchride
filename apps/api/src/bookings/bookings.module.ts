@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { Booking, BookingSchema, Payment, PaymentSchema, Promotion, PromotionSchema, Ride, RideSchema } from '../schemas/booking.schema';
-import { Customer, CustomerSchema } from '../schemas/customer.schema';
+import { Customer, CustomerSchema, KycSubmission, KycSubmissionSchema } from '../schemas/customer.schema';
 import { Vehicle, VehicleSchema } from '../schemas/fleet.schema';
 import { RentalPlan, RentalPlanSchema } from '../schemas/rental.schema';
 import { IoTModule } from '../iot/iot.module';
@@ -22,6 +22,7 @@ import { BookingsService } from './bookings.service';
       { name: Promotion.name, schema: PromotionSchema },
       { name: Payment.name, schema: PaymentSchema },
       { name: RentalPlan.name, schema: RentalPlanSchema },
+      { name: KycSubmission.name, schema: KycSubmissionSchema },
     ]),
     IoTModule,
     EngagementModule,

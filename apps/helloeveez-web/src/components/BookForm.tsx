@@ -2,10 +2,12 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { AppLink as Link } from "@/components/AppLink";
 import { createWebsiteBooking, fetchPublicPlans } from "@/lib/api";
 import { SupportLinks } from "@/components/SupportLinks";
 import { GetTheApp } from "@/components/GetTheApp";
 import { UpiPay } from "@/components/UpiPay";
+import { WebsiteKycForm } from "@/components/WebsiteKycForm";
 import { FALLBACK_PLANS, PublicPlan, SITE } from "@/lib/site";
 
 function bookingTypeFromPlan(plan: PublicPlan | undefined) {
@@ -30,6 +32,7 @@ function BookFormFields() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [paid, setPaid] = useState<{ amount: number; name: string; bookingId?: string; phone?: string } | null>(null);
+  const [paymentDone, setPaymentDone] = useState(false);
   const [plans, setPlans] = useState<PublicPlan[]>(FALLBACK_PLANS);
   const [planId, setPlanId] = useState(preset);
 
@@ -83,8 +86,23 @@ function BookFormFields() {
   if (paid) {
     return (
       <div className="grid gap-4">
-        <p className="text-sm font-semibold text-green-800">Booking received. Pay with UPI to confirm.</p>
-        <UpiPay amount={paid.amount} note={paid.name} bookingId={paid.bookingId} phone={paid.phone} />
+        <p className="text-sm font-semibold text-green-800">
+          {paymentDone
+            ? "Payment recorded. Upload KYC and submit the booking request."
+            : "Booking received. Pay with UPI, then upload KYC and submit the request."}
+        </p>
+        <UpiPay
+          amount={paid.amount}
+          note={paid.name}
+          bookingId={paid.bookingId}
+          phone={paid.phone}
+          onPaid={() => setPaymentDone(true)}
+        />
+        {paymentDone && paid.bookingId && paid.phone ? (
+          <WebsiteKycForm bookingId={paid.bookingId} phone={paid.phone} />
+        ) : (
+          <p className="text-sm text-slate-600">After you pay, tap “I have paid” to unlock KYC upload.</p>
+        )}
         <GetTheApp />
         <SupportLinks />
       </div>
@@ -139,13 +157,20 @@ function BookFormFields() {
         <textarea name="notes" rows={3} className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
       {error ? <p className="md:col-span-2 text-sm text-red-600">{error}</p> : null}
-      <p className="md:col-span-2 text-sm font-semibold text-green-900">Payment: UPI QR ({SITE.upiId})</p>
+      <p className="md:col-span-2 text-sm font-semibold text-green-900">Payment: UPI QR ({SITE.upiId}). After payment you will upload KYC and submit the request.</p>
       <div className="md:col-span-2">
         <UpiPay amount={selected?.charges || undefined} note={selected?.name} />
       </div>
       <button disabled={loading || !payable} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
         {loading ? "Saving booking…" : payable ? `Confirm booking${selected?.charges ? ` · ₹${selected.charges.toLocaleString("en-IN")}` : ""}` : "Contact us for this plan"}
       </button>
+      <p className="md:col-span-2 text-sm text-slate-600">
+        Need information only?{" "}
+        <Link href="/enquire" className="font-semibold text-green-800">
+          Send an enquiry with no payment
+        </Link>
+        .
+      </p>
       <SupportLinks className="md:col-span-2" />
     </form>
     </div>

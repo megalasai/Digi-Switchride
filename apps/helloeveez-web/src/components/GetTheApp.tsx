@@ -98,8 +98,11 @@ export function GetTheApp({
           <article id="android" className="rounded-3xl border border-green-100 bg-white p-5 text-left shadow-sm sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Android</p>
             <h3 className="mt-2 text-xl font-bold text-green-950">Helloeveez for Android</h3>
-            <p className="mt-3 text-sm text-slate-600">
-              Book rides, pay with UPI and manage your EV. After download, open the APK and allow install from this browser if asked.
+            <p className="mt-3 text-sm font-semibold text-green-900">
+              For Ride, please download the Helloeveez app and register your profile.
+            </p>
+            <p className="mt-2 text-sm text-slate-600">
+              After download, open the APK and allow install from this browser if asked.
             </p>
             <p className="mt-2 break-all text-xs text-slate-500">{androidAppShareUrl()}</p>
             <AndroidButton className={`${greenBtn} mt-6`} />
@@ -107,8 +110,11 @@ export function GetTheApp({
           <article id="ios" className="rounded-3xl border border-green-100 bg-white p-5 text-left shadow-sm sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-widest text-green-600">iPhone</p>
             <h3 className="mt-2 text-xl font-bold text-green-950">Helloeveez for iOS</h3>
-            <p className="mt-3 text-sm text-slate-600">
-              Open the iOS link on iPhone. When the App Store or TestFlight listing is live, this same button will open it.
+            <p className="mt-3 text-sm font-semibold text-green-900">
+              For Ride, please download the Helloeveez app and register your profile.
+            </p>
+            <p className="mt-2 text-sm text-slate-600">
+              Open the iOS link on iPhone. When the App Store listing is live, this button will open it.
             </p>
             <p className="mt-2 break-all text-xs text-slate-500">{iosAppShareUrl()}</p>
             <IosButton className={`${outlineBtn} mt-6`} />
@@ -122,6 +128,9 @@ export function GetTheApp({
   return (
     <div className="rounded-3xl border border-green-100 bg-green-50 p-4 text-center sm:p-5">
       <p className="text-sm font-semibold text-green-900">Book and ride in the Helloeveez app</p>
+      <p className="mt-1 text-sm font-medium text-green-800">
+        For Ride, please download the Helloeveez app and register your profile.
+      </p>
       <p className="mt-1 text-sm text-slate-600">Download Android or iOS, or send both links on WhatsApp.</p>
       <div className="mt-4 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
         <AndroidButton className={greenBtn} />

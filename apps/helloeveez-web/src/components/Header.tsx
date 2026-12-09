@@ -16,6 +16,7 @@ const links = [
   { href: "/service", label: "Service" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/enquire", label: "Enquiry" },
   { href: "/app", label: "Apps" },
 ];
 

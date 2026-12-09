@@ -3,10 +3,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import type { BookingType } from '@digi-switchride/shared';
 import { Booking, BookingDocument, Payment, PaymentDocument, Promotion, PromotionDocument, Ride, RideDocument } from '../schemas/booking.schema';
-import { Customer, CustomerDocument } from '../schemas/customer.schema';
+import { Customer, CustomerDocument, KycSubmission, KycSubmissionDocument } from '../schemas/customer.schema';
 import { Vehicle, VehicleDocument } from '../schemas/fleet.schema';
 import { RentalPlan, RentalPlanDocument } from '../schemas/rental.schema';
-import { calculateGst, calculateRideFare, estimateFare, normalizeIndiaPhone, phoneLookupValues, resolveRiderUsername, toGeoLocation } from '../common/helpers';
+import { calculateGst, calculateRideFare, estimateFare, maskAadhaar, normalizeIndiaPhone, normalizeKycDocumentNumber, phoneLookupValues, resolveRiderUsername, toGeoLocation } from '../common/helpers';
 import { IoTService } from '../iot/iot.service';
 import { hubAllowed } from '../common/hub-scope';
 import { currentTenantId, runWithoutTenant } from '../common/tenant-als';
@@ -16,7 +16,7 @@ import { EngagementService } from '../engagement/engagement.service';
 import { WhatsAppService } from '../engagement/whatsapp.service';
 import { PayuService } from '../payments/payu.service';
 import { readSecret } from '../config/secrets';
-import { findByEitherId } from '../common/mongo-id';
+import { extractMongoId, findByEitherId } from '../common/mongo-id';
 
 @Injectable()
 export class BookingsService {
@@ -28,6 +28,7 @@ export class BookingsService {
     @InjectModel(Promotion.name) private promotionModel: Model<PromotionDocument>,
     @InjectModel(Payment.name) private paymentModel: Model<PaymentDocument>,
     @InjectModel(RentalPlan.name) private planModel: Model<RentalPlanDocument>,
+    @InjectModel(KycSubmission.name) private kycModel: Model<KycSubmissionDocument>,
     private iotService: IoTService,
     private whatsapp: WhatsAppService,
     private engagement: EngagementService,
@@ -121,12 +122,13 @@ export class BookingsService {
     phone: string;
     email?: string;
     city?: string;
-    bookingType: BookingType;
+    bookingType?: BookingType;
     planId?: string;
     planName?: string;
     startDate?: string;
     vehiclePreference?: string;
     notes?: string;
+    enquiry?: boolean;
   }) {
     const tenantId = currentTenantId();
     if (!tenantId) {
@@ -158,11 +160,13 @@ export class BookingsService {
         ? (await this.planModel.findById(data.planId)) ||
           (await runWithoutTenant(() => this.planModel.findById(data.planId)))
         : null;
-      const bookingType = toBookingType(plan?.billingFrequency, data.bookingType);
+      const enquiry = Boolean(data.enquiry);
+      const bookingType = toBookingType(plan?.billingFrequency, data.bookingType || 'Daily');
       const pickupAt = data.startDate ? new Date(data.startDate) : new Date();
       const returnAt = this.whatsapp.addRentalPeriod(pickupAt, bookingType, plan?.durationDays);
       const planLabel = plan?.name || data.planName;
       const notes = [
+        enquiry ? 'Enquiry (no payment)' : null,
         planLabel ? `Plan: ${planLabel}` : null,
         data.vehiclePreference ? `Vehicle: ${data.vehiclePreference}` : null,
         data.city ? `City: ${data.city}` : null,
@@ -177,10 +181,10 @@ export class BookingsService {
         hubId: vehicle?.hubId || 'unassigned',
         bookingType,
         status: 'Draft',
-        estimatedAmount: plan?.charges ?? estimateFare(bookingType),
+        estimatedAmount: enquiry ? 0 : plan?.charges ?? estimateFare(bookingType),
         startTime: pickupAt,
         endTime: returnAt,
-        source: 'Website',
+        source: enquiry ? 'WebsiteEnquiry' : 'Website',
         notes: notes || undefined,
         customerName: fullName,
         customerPhone: phone,
@@ -188,11 +192,13 @@ export class BookingsService {
       booking.verificationUrl = this.whatsapp.verificationUrl(booking._id.toString());
       await booking.save();
 
-      const summary = `${planLabel || bookingType} EV booking from ${fullName} (${phone})`;
+      const summary = enquiry
+        ? `Website enquiry from ${fullName} (${phone}) — no payment`
+        : `${planLabel || bookingType} EV booking from ${fullName} (${phone})`;
       try {
         await this.engagement.createOpsAlert({
           kind: 'WebsiteBooking',
-          title: `Website booking · ${fullName}`,
+          title: enquiry ? `Website enquiry · ${fullName}` : `Website booking · ${fullName}`,
           body: summary + (notes ? ` · ${notes}` : ''),
           href: '/bookings',
           entityId: booking._id.toString(),
@@ -221,9 +227,87 @@ export class BookingsService {
         bookingType: booking.bookingType,
         estimatedAmount: booking.estimatedAmount,
         verificationUrl: booking.verificationUrl,
-        message: 'Booking received. Pay with UPI to confirm.',
+        enquiry,
+        message: enquiry
+          ? 'Enquiry received. Our team will contact you. No payment is required.'
+          : 'Booking received. Pay with UPI to confirm, then upload KYC.',
       };
     });
+  }
+
+  async submitWebsiteKyc(
+    bookingId: string,
+    phone: string,
+    documents: { documentType: string; documentNumber?: string; blobUrl: string }[],
+  ) {
+    const booking = await findByEitherId(this.bookingModel, bookingId);
+    if (!booking) throw new NotFoundException('Booking not found');
+    const expected = normalizeIndiaPhone(booking.customerPhone || '');
+    const given = normalizeIndiaPhone(phone);
+    if (!expected || expected !== given) {
+      throw new BadRequestException('Phone number does not match this booking');
+    }
+    if (booking.source === 'WebsiteEnquiry') {
+      throw new BadRequestException('Enquiry requests do not need KYC on the website');
+    }
+    if (booking.status !== 'Confirmed') {
+      throw new BadRequestException('Pay with UPI first, then upload KYC and submit the request');
+    }
+    const customer = await findByEitherId(this.customerModel, booking.customerId);
+    if (!customer) throw new NotFoundException('Customer not found');
+    const riderKey = extractMongoId(customer._id) || booking.customerId;
+    const tenantId = (customer as { tenantId?: string }).tenantId;
+    const submitted: { documentType: string; status: string }[] = [];
+    for (const doc of documents) {
+      const allowed = ['Aadhaar', 'PAN', 'DrivingLicence', 'Selfie'];
+      if (!allowed.includes(doc.documentType)) {
+        throw new BadRequestException('Document type must be Aadhaar, PAN, Driving Licence or Selfie');
+      }
+      if (!doc.blobUrl?.trim()) throw new BadRequestException(`${doc.documentType} image is required`);
+      if (doc.blobUrl.length > 7_000_000) {
+        throw new BadRequestException(`${doc.documentType} file is too large (max about 5 MB)`);
+      }
+      let number = '';
+      try {
+        number = normalizeKycDocumentNumber(doc.documentType, doc.documentNumber);
+      } catch (err) {
+        throw new BadRequestException(err instanceof Error ? err.message : `${doc.documentType} number is required`);
+      }
+      const masked = doc.documentType === 'Aadhaar' && number ? maskAadhaar(number) : number || undefined;
+      await this.kycModel.create({
+        customerId: riderKey,
+        documentType: doc.documentType,
+        documentNumberMasked: masked,
+        blobUrl: doc.blobUrl.trim(),
+        status: 'Pending',
+        ...(tenantId ? { tenantId } : {}),
+      });
+      submitted.push({ documentType: doc.documentType, status: 'Pending' });
+    }
+    customer.kycStatus = 'Pending';
+    await customer.save();
+    booking.notes = [booking.notes, 'KYC uploaded from website'].filter(Boolean).join(' · ');
+    await booking.save();
+    try {
+      await this.engagement.createOpsAlert({
+        kind: 'WebsiteBooking',
+        title: `Website KYC · ${booking.customerName || given}`,
+        body: `KYC submitted after payment for booking ${booking._id.toString()}`,
+        href: '/kyc',
+        entityId: booking._id.toString(),
+        riderId: riderKey,
+        tenantId: tenantId || currentTenantId() || undefined,
+      });
+    } catch {
+      /* best-effort */
+    }
+    return {
+      id: booking._id.toString(),
+      status: booking.status,
+      kycStatus: customer.kycStatus,
+      documents: submitted,
+      message: 'KYC uploaded. Your booking request is submitted for review.',
+    };
   }
 
   async confirmWebsitePaid(bookingId: string, phone: string) {

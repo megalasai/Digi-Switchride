@@ -55,6 +55,9 @@ export default function HomePage() {
                 <Link href="/app" className="btn-outline">
                   Android & iOS apps
                 </Link>
+                <Link href="/enquire" className="btn-outline">
+                  Enquiry (no payment)
+                </Link>
               </div>
             </div>
           </div>
