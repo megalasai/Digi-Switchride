@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { CartProvider } from "@/components/CartProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { SITE, asset } from "@/lib/site";
+import { SITE, BASE_PATH, asset } from "@/lib/site";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -11,17 +11,32 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const publicOrigin = BASE_PATH
+  ? "https://fleetel-switchride-pmxt5.ondigitalocean.app"
+  : SITE.origin;
+const logoIcon = asset("/logo.png");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.origin),
+  metadataBase: new URL(publicOrigin),
   title: { default: `${SITE.legalName} | ${SITE.name}`, template: `%s | ${SITE.name}` },
   description: `${SITE.tagline}. Electric scooter rentals, store, battery swapping and fleet solutions in ${SITE.city}. ${SITE.origin}`,
-  icons: { icon: asset("/logo.png") },
+  icons: {
+    icon: [
+      { url: logoIcon, type: "image/png" },
+      { url: asset("/favicon.png"), type: "image/png" },
+    ],
+    shortcut: logoIcon,
+    apple: [{ url: logoIcon, type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href={logoIcon} type="image/png" />
+        <link rel="shortcut icon" href={logoIcon} type="image/png" />
+        <link rel="apple-touch-icon" href={logoIcon} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
