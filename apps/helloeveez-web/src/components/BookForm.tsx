@@ -86,10 +86,9 @@ function BookFormFields() {
   }
 
   return (
+    <div className="grid gap-4">
+      <GetTheApp />
     <form onSubmit={onSubmit} className="grid gap-4 rounded-3xl border border-green-100 bg-white p-6 shadow-lg shadow-green-950/5 md:grid-cols-2">
-      <div className="md:col-span-2">
-        <GetTheApp />
-      </div>
       <label className="grid gap-1 text-sm md:col-span-2">
         Available plan
         <select
@@ -140,5 +139,6 @@ function BookFormFields() {
       </button>
       <SupportLinks className="md:col-span-2" />
     </form>
+    </div>
   );
 }

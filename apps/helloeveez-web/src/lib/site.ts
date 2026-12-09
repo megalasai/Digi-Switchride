@@ -15,8 +15,8 @@ export const SITE = {
   upiId: "helloeveezpvtltd@nyes",
   upiName: "HELLOEVEEZ PVT LTD",
   androidApk: "/app/helloeveez.apk",
-  /** App Store or TestFlight URL when published. Empty until then. */
-  iosAppUrl: (process.env.NEXT_PUBLIC_IOS_APP_URL || "").trim(),
+  /** App Store, TestFlight, or public iOS landing page. */
+  iosAppUrl: (process.env.NEXT_PUBLIC_IOS_APP_URL || "https://helloeveez.com/app").trim(),
 };
 
 export function upiPayHref(amount?: number, note?: string) {
@@ -55,6 +55,36 @@ export function pagePath(href: string) {
 
 export function whatsappHref(text: string) {
   return `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+export function androidAppShareUrl() {
+  return `${SITE.origin}${SITE.androidApk}`;
+}
+
+export function iosAppShareUrl() {
+  return SITE.iosAppUrl || `${SITE.origin}/app`;
+}
+
+export function appLinksMessage() {
+  return [
+    "Helloeveez apps",
+    "",
+    `Android: ${androidAppShareUrl()}`,
+    `iOS: ${iosAppShareUrl()}`,
+    "",
+    "Android: open the link on your phone and allow install from the browser.",
+    "iOS: open the link on iPhone.",
+  ].join("\n");
+}
+
+/** WhatsApp chat with optional Indian mobile number, prefilled with text. */
+export function whatsappToNumberHref(phone: string, text: string) {
+  const digits = phone.replace(/\D/g, "");
+  const intl = digits.length === 10 ? `91${digits}` : digits.replace(/^0+/, "");
+  if (intl.length >= 10) {
+    return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
+  }
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 export type PublicPlan = {

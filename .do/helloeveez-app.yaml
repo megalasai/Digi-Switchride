@@ -52,3 +52,6 @@ services:
       - key: NEXT_PUBLIC_TENANT_SLUG
         scope: BUILD_AND_RUN_TIME
         value: helloeveez
+      - key: NEXT_PUBLIC_IOS_APP_URL
+        scope: BUILD_AND_RUN_TIME
+        value: "https://helloeveez.com/app"

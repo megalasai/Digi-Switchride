@@ -224,6 +224,9 @@ services:
       - key: NEXT_PUBLIC_BASE_PATH
         scope: BUILD_AND_RUN_TIME
         value: "/digi-switchride-apps-helloeveez-"
+      - key: NEXT_PUBLIC_IOS_APP_URL
+        scope: BUILD_AND_RUN_TIME
+        value: "https://helloeveez.com/app"
       - key: API_PROXY_TARGET
         scope: RUN_TIME
         value: "http://api:4000"
