@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.helloeveez.rideshare.data.api.RiderPlan
@@ -58,11 +59,11 @@ fun MainScreen(
         },
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(selected = tab == 0, onClick = { tab = 0; morePage = null; vm.refreshHome() }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Home") })
-                NavigationBarItem(selected = tab == 1, onClick = { tab = 1; morePage = null; vm.refreshVehicle() }, icon = { Icon(Icons.Default.TwoWheeler, null) }, label = { Text("Vehicle") })
-                NavigationBarItem(selected = tab == 2, onClick = { tab = 2; morePage = null; vm.refreshPay() }, icon = { Icon(Icons.Default.AccountBalanceWallet, null) }, label = { Text("Pay") })
-                NavigationBarItem(selected = tab == 3, onClick = { tab = 3; morePage = null; vm.refreshPlans() }, icon = { Icon(Icons.Default.Assignment, null) }, label = { Text("Plan") })
-                NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.GridView, null) }, label = { Text("More") })
+                NavigationBarItem(selected = tab == 0, onClick = { tab = 0; morePage = null; vm.refreshHome() }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Home") }, alwaysShowLabel = false)
+                NavigationBarItem(selected = tab == 1, onClick = { tab = 1; morePage = null; vm.refreshVehicle() }, icon = { Icon(Icons.Default.TwoWheeler, null) }, label = { Text("Vehicle") }, alwaysShowLabel = false)
+                NavigationBarItem(selected = tab == 2, onClick = { tab = 2; morePage = null; vm.refreshPay() }, icon = { Icon(Icons.Default.AccountBalanceWallet, null) }, label = { Text("Pay") }, alwaysShowLabel = false)
+                NavigationBarItem(selected = tab == 3, onClick = { tab = 3; morePage = null; vm.refreshPlans() }, icon = { Icon(Icons.Default.Assignment, null) }, label = { Text("Plan") }, alwaysShowLabel = false)
+                NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.GridView, null) }, label = { Text("More") }, alwaysShowLabel = false)
             }
         },
     ) { padding ->
@@ -90,6 +91,8 @@ private fun HomeTab(vm: RiderAppViewModel, onKyc: () -> Unit) {
                     "Hello ${home?.rider?.fullName ?: ""}",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 AppLogo(size = 36.dp)

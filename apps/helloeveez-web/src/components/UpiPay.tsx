@@ -19,11 +19,11 @@ export function UpiPay({ amount, note }: { amount?: number; note?: string }) {
   }
 
   return (
-    <div className="grid gap-4 rounded-3xl border border-green-100 bg-white p-6 text-center shadow-sm">
+    <div className="grid gap-3 rounded-3xl border border-green-100 bg-white p-4 text-center shadow-sm sm:gap-4 sm:p-6">
       <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Pay with UPI</p>
       <h3 className="text-xl font-bold text-green-950">{SITE.upiName}</h3>
       {amount ? <p className="text-2xl font-extrabold text-green-800">₹{amount.toLocaleString("en-IN")}</p> : null}
-      <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl border border-slate-100 bg-white p-3">
+      <div className="mx-auto w-full max-w-[220px] overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 sm:max-w-xs sm:p-3">
         <SiteImage src="/images/upi-qr.jpg" alt="Helloeveez UPI QR" className="h-auto w-full" />
       </div>
       <p className="font-mono text-sm font-semibold text-green-950">{SITE.upiId}</p>

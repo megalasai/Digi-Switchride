@@ -95,7 +95,7 @@ export function GetTheApp({
     return (
       <div className="grid gap-6">
         <div className="grid gap-6 md:grid-cols-2">
-          <article id="android" className="rounded-3xl border border-green-100 bg-white p-8 text-left shadow-sm">
+          <article id="android" className="rounded-3xl border border-green-100 bg-white p-5 text-left shadow-sm sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Android</p>
             <h3 className="mt-2 text-xl font-bold text-green-950">Helloeveez for Android</h3>
             <p className="mt-3 text-sm text-slate-600">
@@ -104,7 +104,7 @@ export function GetTheApp({
             <p className="mt-2 break-all text-xs text-slate-500">{androidAppShareUrl()}</p>
             <AndroidButton className={`${greenBtn} mt-6`} />
           </article>
-          <article id="ios" className="rounded-3xl border border-green-100 bg-white p-8 text-left shadow-sm">
+          <article id="ios" className="rounded-3xl border border-green-100 bg-white p-5 text-left shadow-sm sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-widest text-green-600">iPhone</p>
             <h3 className="mt-2 text-xl font-bold text-green-950">Helloeveez for iOS</h3>
             <p className="mt-3 text-sm text-slate-600">
@@ -120,10 +120,10 @@ export function GetTheApp({
   }
 
   return (
-    <div className="rounded-3xl border border-green-100 bg-green-50 p-5 text-center">
+    <div className="rounded-3xl border border-green-100 bg-green-50 p-4 text-center sm:p-5">
       <p className="text-sm font-semibold text-green-900">Book and ride in the Helloeveez app</p>
       <p className="mt-1 text-sm text-slate-600">Download Android or iOS, or send both links on WhatsApp.</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-3">
+      <div className="mt-4 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
         <AndroidButton className={greenBtn} />
         <IosButton className={outlineBtn} />
       </div>

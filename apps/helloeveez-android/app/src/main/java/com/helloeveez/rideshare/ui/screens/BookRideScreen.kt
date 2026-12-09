@@ -43,7 +43,7 @@ fun BookRideMore(onActiveRide: (String) -> Unit, viewModel: BookRideViewModel = 
             }
             if (state.isLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (state.hubs.isEmpty() && !state.isLoading) {
-                item { EmptyState(Icons.Default.LocationOff, "No hubs", "Admin must add active hubs near Nagpur.") }
+                item { EmptyState(Icons.Default.LocationOff, "No hubs", "Admin must add active hubs in Bengaluru.") }
             }
             items(state.hubs) { hub ->
                 HubCard(

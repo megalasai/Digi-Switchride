@@ -1,4 +1,5 @@
 import { AppLink as Link } from "@/components/AppLink";
+import { BookImageCta } from "@/components/BookImageCta";
 import { SiteImage } from "@/components/SiteImage";
 import { Photo } from "@/components/Photo";
 import { PlansSection } from "@/components/PlansGrid";
@@ -22,46 +23,46 @@ const floating = [
 export default function HomePage() {
   return (
     <div>
-      <section className="relative isolate min-h-[640px] overflow-hidden text-white">
+      <section className="relative isolate min-h-[520px] overflow-hidden text-white sm:min-h-[640px]">
         <SiteImage src="/images/charging.png" alt="Electric scooter charging" fill className="object-cover" priority />
         <div className="absolute inset-0 bg-gradient-to-r from-green-950/90 via-green-950/70 to-green-900/25" />
-        <div className="relative mx-auto flex min-h-[640px] max-w-6xl items-center px-4 py-24">
-          <div className="max-w-xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.28em] text-lime-300">{SITE.name}</p>
-            <h1 className="mt-4 text-5xl font-extrabold leading-[1.1] md:text-6xl">
+        <div className="relative mx-auto flex min-h-[520px] max-w-6xl items-center px-4 py-16 sm:min-h-[640px] sm:py-24">
+          <div className="w-full max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-lime-300 sm:text-sm">{SITE.name}</p>
+            <h1 className="mt-4 text-3xl font-extrabold leading-[1.15] sm:text-5xl md:text-6xl">
               Ride today.
               <br />
               <span className="text-lime-300">And own it.</span>
             </h1>
-            <p className="mt-5 text-lg text-white/80">Smart mobility for a sustainable future.</p>
+            <p className="mt-5 text-base text-white/80 sm:text-lg">Smart mobility for a sustainable future.</p>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {features.map((item) => (
-                <div key={item.title} className="rounded-2xl bg-white/12 p-4 backdrop-blur-md">
-                  <h4 className="font-semibold">{item.title}</h4>
-                  <p className="text-sm text-white/75">{item.text}</p>
+                <div key={item.title} className="rounded-2xl bg-white/12 p-3 backdrop-blur-md sm:p-4">
+                  <h4 className="text-sm font-semibold sm:text-base">{item.title}</h4>
+                  <p className="text-xs text-white/75 sm:text-sm">{item.text}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/book" className="btn-green">
-                Book your EV now
-              </Link>
-              <Link href="/plans" className="btn-outline">
-                Explore plans
-              </Link>
-              <Link href="/store" className="btn-outline">
-                EV store
-              </Link>
-              <Link href="/app" className="btn-outline">
-                Android & iOS apps
-              </Link>
+            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+              <BookImageCta className="w-full max-w-sm" label="Book your EV now" />
+              <div className="flex flex-wrap gap-3">
+                <Link href="/plans" className="btn-outline">
+                  Explore plans
+                </Link>
+                <Link href="/store" className="btn-outline">
+                  EV store
+                </Link>
+                <Link href="/app" className="btn-outline">
+                  Android & iOS apps
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <section className="relative z-10 mx-auto -mt-10 max-w-6xl px-4">
-        <div className="grid gap-4 rounded-3xl bg-white p-4 shadow-xl shadow-green-950/10 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 rounded-3xl bg-white p-4 shadow-xl shadow-green-950/10 sm:gap-4 md:grid-cols-5">
           {floating.map((item) => (
             <article key={item.title} className="rounded-2xl px-3 py-4">
               <h3 className="font-semibold text-green-950">{item.title}</h3>
@@ -73,12 +74,12 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-6xl px-4 py-20">
         <p className="text-sm font-semibold uppercase tracking-widest text-green-600">How it works</p>
-        <h2 className="mt-2 max-w-xl text-4xl font-bold">Rent. Ride. Swap. Continue your journey.</h2>
+        <h2 className="mt-2 max-w-xl text-3xl font-bold sm:text-4xl">Rent. Ride. Swap. Continue your journey.</h2>
         <p className="mt-3 max-w-2xl text-slate-600">
           Experience seamless electric mobility with our smart EV rental and battery swapping ecosystem designed for everyday riders.
         </p>
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
-          <Photo src="/images/charging.png" alt="EV bike" className="h-[420px] rounded-[2rem]" />
+            <Photo src="/images/charging.png" alt="EV bike" className="h-64 rounded-[2rem] sm:h-[420px]" />
           <div className="space-y-6">
             {[
               ["01", "Rent an EV bike", "Choose the EV bike that perfectly suits your daily travel, business or delivery requirements."],
@@ -103,7 +104,7 @@ export default function HomePage() {
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-4 text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Business in {SITE.city}</p>
-          <h2 className="mt-2 text-4xl font-bold">Fleet and store, only from helloeveez.com</h2>
+          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Fleet and store, only from helloeveez.com</h2>
           <p className="mx-auto mt-3 max-w-2xl text-slate-600">
             Delivery fleets, battery subscriptions for your own vehicle, spare parts and roadside support — all quoted and
             fulfilled by helloeveez in Bengaluru.
@@ -140,7 +141,7 @@ export default function HomePage() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Why battery swapping</p>
-            <h2 className="mt-2 text-4xl font-bold">Charge less. Ride more.</h2>
+            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Charge less. Ride more.</h2>
             <p className="mt-4 text-slate-600">
               Battery swapping eliminates long charging times and keeps you moving throughout the day. Our multi-brand
               network of 100+ stations across Bangalore replaces a battery in about two minutes.
@@ -151,7 +152,7 @@ export default function HomePage() {
               <div><p className="text-3xl font-bold text-green-700">2 min</p><p className="text-sm text-slate-500">Average swap</p></div>
             </div>
           </div>
-          <Photo src="/images/battery-swap1.png" alt="Battery swap" className="h-[380px] rounded-[2rem]" />
+          <Photo src="/images/battery-swap1.png" alt="Battery swap" className="h-64 rounded-[2rem] sm:h-[380px]" />
         </div>
       </section>
 
@@ -160,7 +161,7 @@ export default function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
               <p className="text-sm font-semibold uppercase tracking-widest text-green-600">Battery swapping network</p>
-              <h2 className="mt-2 text-4xl font-bold">Power your ride with multi-brand swapping</h2>
+              <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Power your ride with multi-brand swapping</h2>
               <p className="mt-3 font-medium text-green-700">Ride without waiting</p>
               <p className="mt-4 text-slate-600">
                 We have partnered with multiple energy companies across Bangalore to provide a fast, reliable battery-swapping
@@ -169,7 +170,7 @@ export default function HomePage() {
               </p>
               <Link href="/contact" className="btn-green mt-8">Find swap station</Link>
             </div>
-            <Photo src="/images/battery-network.png" alt="Swap network" className="h-[380px] rounded-[2rem]" />
+            <Photo src="/images/battery-network.png" alt="Swap network" className="h-64 rounded-[2rem] sm:h-[380px]" />
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {["100+ stations", "24/7 swapping", "Multi brand energy", "2 minute swap", "No charging wait", "Affordable plans", "Fleet ready", "Reliable supply"].map((item) => (
@@ -206,12 +207,12 @@ export default function HomePage() {
         <SiteImage src="/images/environment.jpg" alt="" fill className="object-cover" />
         <div className="absolute inset-0 bg-green-950/75" />
         <div className="relative mx-auto max-w-3xl px-4">
-          <h2 className="text-4xl font-bold">Ready to ride?</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">Ready to ride?</h2>
           <p className="mt-3 text-white/80">
             Join Bangalore’s smarter EV mobility network and enjoy uninterrupted rides with instant battery swapping.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/book" className="btn-green">Book your EV today</Link>
+          <div className="mx-auto mt-8 grid max-w-md justify-items-center gap-4">
+            <BookImageCta className="w-full" label="Book your EV today" />
             <Link href="/app" className="btn-outline">Download Android & iOS</Link>
           </div>
           <p className="mt-6 text-sm text-lime-200">Ride more • Swap faster • Earn better</p>

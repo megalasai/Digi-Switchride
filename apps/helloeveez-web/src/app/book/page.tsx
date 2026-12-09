@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BookForm } from "@/components/BookForm";
+import { BookImageCta } from "@/components/BookImageCta";
 import { PageBanner, Photo } from "@/components/Photo";
 
 export const metadata: Metadata = { title: "Book an EV" };
@@ -12,9 +13,14 @@ export default function BookPage() {
         subtitle="Book on this page or in the Helloeveez Android and iOS apps. For questions use WhatsApp, call, or Contact us."
         crumb="Book"
       />
-      <section className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-16 lg:grid-cols-2">
-        <Photo src="/images/charging.png" alt="Book an electric scooter" className="h-[420px] rounded-[2rem]" />
-        <BookForm />
+      <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-10 sm:py-16 lg:grid-cols-2">
+        <div className="grid gap-4">
+          <Photo src="/images/charging.png" alt="Book an electric scooter" className="h-56 rounded-[2rem] sm:h-[420px]" />
+          <BookImageCta href="#book-form" label="Book this EV" />
+        </div>
+        <div id="book-form">
+          <BookForm />
+        </div>
       </section>
     </div>
   );

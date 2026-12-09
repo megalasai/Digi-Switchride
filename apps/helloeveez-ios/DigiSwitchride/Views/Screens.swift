@@ -12,7 +12,7 @@ struct LoginView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 32) {
-                Spacer(minLength: 40)
+                Spacer(minLength: 24)
                 BrandHeader(title: "Helloeveez", subtitle: "Smart mobility. Sustainable future.")
                 VStack(spacing: 16) {
                     Text(isRegister ? "Create account" : "Sign in").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading)
@@ -43,10 +43,13 @@ struct LoginView: View {
                 .padding(20)
                 .background(Color(.systemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 20))
-                .padding(.horizontal, 24)
-                Spacer(minLength: 40)
+                .padding(.horizontal, 20)
+                Spacer(minLength: 24)
             }
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
         }
+        .safeAreaPadding()
         .background(LinearGradient(colors: [AppColors.greenPrimary.opacity(0.08), AppColors.background], startPoint: .top, endPoint: .bottom))
     }
 }
@@ -57,10 +60,15 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Hello \(home?.rider.fullName ?? "")").font(.title.bold())
-                    HStack {
+                    Text("Hello \(home?.rider.fullName ?? "")")
+                        .font(.title.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    HStack(alignment: .top, spacing: 12) {
                         InfoCard(title: "Wallet", subtitle: "₹\(Int(home?.walletBalance ?? 0))")
+                            .frame(maxWidth: .infinity)
                         InfoCard(title: "Due", subtitle: "₹\(Int(home?.outstanding.amount ?? 0))")
+                            .frame(maxWidth: .infinity)
                     }
                     InfoCard(title: "Rental plan", subtitle: home?.plan?.name ?? "No plan assigned", extra: home?.plan.map { "₹\(Int($0.charges)) · \($0.billingFrequency)" })
                     InfoCard(title: "Vehicle", subtitle: home?.vehicle?.registrationNumber ?? "No vehicle assigned", extra: home?.vehicle.map { "\($0.model) · \($0.status) · \($0.batteryPercent)%" })

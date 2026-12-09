@@ -5,11 +5,11 @@ import { SITE } from "@/lib/site";
 export function Footer() {
   return (
     <>
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2">
-        <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white shadow-lg">
+      <div className="fixed bottom-4 right-3 z-40 flex flex-col gap-2 sm:bottom-5 sm:right-5">
+        <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="rounded-full bg-[#25D366] px-3 py-2 text-xs font-semibold text-white shadow-lg sm:px-4 sm:text-sm">
           WhatsApp
         </a>
-        <a href={`tel:${SITE.phoneTel}`} className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+        <a href={`tel:${SITE.phoneTel}`} className="rounded-full bg-green-700 px-3 py-2 text-xs font-semibold text-white shadow-lg sm:px-4 sm:text-sm">
           Call now
         </a>
       </div>

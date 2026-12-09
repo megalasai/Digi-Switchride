@@ -2,23 +2,28 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   background: #f7faf7;
   color: #163226;
   font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+  padding-bottom: 5.5rem;
 }
 
 .btn-green {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
   background: #22c55e;
-  padding: 0.85rem 1.5rem;
+  padding: 0.75rem 1.25rem;
   font-weight: 600;
   color: #052e16;
+  text-align: center;
 }
 
 .btn-green:hover {
@@ -28,9 +33,11 @@ body {
 .btn-outline {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.45);
-  padding: 0.85rem 1.5rem;
+  padding: 0.75rem 1.25rem;
   font-weight: 600;
   color: #fff;
+  text-align: center;
 }

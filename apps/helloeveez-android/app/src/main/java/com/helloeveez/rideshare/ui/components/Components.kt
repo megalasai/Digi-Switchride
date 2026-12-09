@@ -118,21 +118,36 @@ fun VehicleCard(model: String, registration: String, battery: Int, canBook: Bool
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(vehicleIcon(type, wheelClass), null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(model, style = MaterialTheme.typography.titleLarge)
-                    Text(registration, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(88.dp)
+                    .background(Brush.horizontalGradient(listOf(GradientStart, GradientEnd)))
+                    .clickable(enabled = canBook, onClick = onBook),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(vehicleIcon(type, wheelClass), null, Modifier.size(36.dp), tint = Color.White)
+                    Text("Book & Ride", fontWeight = FontWeight.Bold, color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
-                BatteryBadge(battery)
             }
-            Spacer(Modifier.height(14.dp))
-            PrimaryButton("Book & Ride", onClick = onBook, enabled = canBook)
-            if (!canBook) {
-                Spacer(Modifier.height(6.dp))
-                Text("KYC approval required", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Column(Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(vehicleIcon(type, wheelClass), null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(model, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                        Text(registration, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
+                    BatteryBadge(battery)
+                }
+                Spacer(Modifier.height(14.dp))
+                PrimaryButton("Book & Ride", onClick = onBook, enabled = canBook)
+                if (!canBook) {
+                    Spacer(Modifier.height(6.dp))
+                    Text("KYC approval required", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
@@ -226,7 +241,11 @@ fun UpiPayCard(amount: Double? = null, note: String? = null, onPaid: (() -> Unit
             androidx.compose.foundation.Image(
                 painter = painterResource(R.drawable.upi_qr),
                 contentDescription = "Helloeveez UPI QR",
-                modifier = Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(16.dp)).background(Color.White),
+                modifier = Modifier
+                    .fillMaxWidth(0.78f)
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White),
                 contentScale = ContentScale.Fit,
             )
             Text(HELLOEVEEZ_UPI_ID, fontWeight = FontWeight.SemiBold)
