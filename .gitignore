@@ -49,6 +49,7 @@ secrets.json
 
 # Android
 *.apk
+!apps/helloeveez-web/public/app/*.apk
 *.aab
 *.keystore
 local.properties

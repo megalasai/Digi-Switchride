@@ -52,6 +52,9 @@ export default function HomePage() {
               <Link href="/store" className="btn-outline">
                 EV store
               </Link>
+              <Link href="/app" className="btn-outline">
+                Get the app
+              </Link>
             </div>
           </div>
         </div>
@@ -207,7 +210,10 @@ export default function HomePage() {
           <p className="mt-3 text-white/80">
             Join Bangalore’s smarter EV mobility network and enjoy uninterrupted rides with instant battery swapping.
           </p>
-          <Link href="/book" className="btn-green mt-8">Book your EV today</Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/book" className="btn-green">Book your EV today</Link>
+            <Link href="/app" className="btn-outline">Download the app</Link>
+          </div>
           <p className="mt-6 text-sm text-lime-200">Ride more • Swap faster • Earn better</p>
         </div>
       </section>

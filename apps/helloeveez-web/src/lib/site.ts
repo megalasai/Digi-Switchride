@@ -12,7 +12,21 @@ export const SITE = {
   hours: "Monday – Saturday, 9:00 AM – 7:00 PM",
   whatsapp: "https://wa.me/918618598683",
   whatsappNumber: "918618598683",
+  upiId: "helloeveezpvtltd@nyes",
+  upiName: "HELLOEVEEZ PVT LTD",
+  androidApk: "/app/helloeveez.apk",
 };
+
+export function upiPayHref(amount?: number, note?: string) {
+  const params = new URLSearchParams({
+    pa: SITE.upiId,
+    pn: SITE.upiName,
+    cu: "INR",
+  });
+  if (amount && amount > 0) params.set("am", amount.toFixed(2));
+  if (note) params.set("tn", note.slice(0, 50));
+  return `upi://pay?${params.toString()}`;
+}
 
 export const API_BASE =
   typeof window === "undefined"

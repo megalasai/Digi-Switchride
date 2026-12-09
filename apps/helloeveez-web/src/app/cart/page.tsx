@@ -6,8 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { cartTotals, useCart } from "@/components/CartProvider";
 import { SupportLinks } from "@/components/SupportLinks";
 import { PRODUCTS } from "@/lib/catalog";
-import { startPayuCheckout } from "@/lib/api";
+import { createWebsiteBooking } from "@/lib/api";
 import { SITE } from "@/lib/site";
+import { UpiPay } from "@/components/UpiPay";
 
 export default function CartPage() {
   return (
@@ -28,6 +29,7 @@ function CartInner() {
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [upi, setUpi] = useState<{ amount: number; note: string } | null>(null);
 
   useEffect(() => {
     const buy = search.get("buy") || "";
@@ -54,36 +56,50 @@ function CartInner() {
     cart.login({ name, phone, email });
     setLoading(true);
     try {
-      const result = await startPayuCheckout({
-        kind: "store",
+      const notes = [
+        "Store order",
+        address ? `Address: ${address}` : null,
+        needGst && gstin ? `GSTIN: ${gstin}` : null,
+        cart.coupon ? `Coupon: ${cart.coupon}` : null,
+        totals.items.map((row) => `${row.qty} x ${row.product.name}`).join(", "),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      await createWebsiteBooking({
         fullName: name,
         phone,
         email,
         city: SITE.city,
         bookingType: "Daily",
-        amount: totals.total,
-        items: totals.items.map((row) => ({ name: row.product.name, qty: row.qty, price: row.product.price })),
-        address,
-        gstin: needGst ? gstin : undefined,
-        coupon: cart.coupon || undefined,
-      });
+        notes,
+      }).catch(() => null);
       const orders = JSON.parse(localStorage.getItem("helloeveez-orders") || "[]");
       orders.unshift({
-        id: result.invoiceNumber || result.id,
+        id: `UPI-${Date.now()}`,
         createdAt: new Date().toISOString(),
         total: totals.total,
-        payment: "PayU",
-        status: "Redirected to PayU",
+        payment: "UPI",
+        status: "Pay by UPI QR",
         items: totals.items.map((row) => ({ name: row.product.name, qty: row.qty })),
       });
       localStorage.setItem("helloeveez-orders", JSON.stringify(orders));
-      if (!result.checkoutUrl) throw new Error("PayU did not return a payment page");
+      setUpi({ amount: totals.total, note: "helloeveez store" });
       cart.clear();
-      window.location.href = result.checkoutUrl;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start PayU checkout");
+      setError(err instanceof Error ? err.message : "Could not start checkout");
+    } finally {
       setLoading(false);
     }
+  }
+
+  if (upi) {
+    return (
+      <section className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="mb-4 text-center text-3xl font-bold">Pay with UPI</h1>
+        <UpiPay amount={upi.amount} note={upi.note} />
+        <SupportLinks className="mt-6" />
+      </section>
+    );
   }
 
   if (!totals.items.length) {
@@ -134,7 +150,7 @@ function CartInner() {
         <input required name="phone" defaultValue={cart.account?.phone} placeholder="Mobile" className="rounded-xl border px-3 py-2" />
         <input required type="email" name="email" defaultValue={cart.account?.email} placeholder="Email" className="rounded-xl border px-3 py-2" />
         <textarea required value={address} onChange={(e) => setAddress(e.target.value)} placeholder={`Delivery address in ${SITE.city}`} rows={3} className="rounded-xl border px-3 py-2" />
-        <p className="text-sm font-semibold text-green-900">Payment method: PayU only</p>
+        <p className="text-sm font-semibold text-green-900">Payment: UPI to {SITE.upiId}</p>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={needGst} onChange={(e) => setNeedGst(e.target.checked)} />
           Need GST invoice from helloeveez
@@ -142,7 +158,7 @@ function CartInner() {
         {needGst ? <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="GSTIN" className="rounded-xl border px-3 py-2" /> : null}
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <button disabled={loading} className="btn-green justify-center disabled:opacity-60">
-          {loading ? "Opening payment…" : `Book & Pay · ₹${totals.total.toLocaleString("en-IN")}`}
+          {loading ? "Preparing UPI…" : `Book & Pay · ₹${totals.total.toLocaleString("en-IN")}`}
         </button>
         <SupportLinks />
       </form>

@@ -22,7 +22,7 @@ async function publicFetch(path: string, init?: RequestInit) {
     const raw = Array.isArray(data.message) ? data.message.join(", ") : data.message || text;
     const message = String(raw || `Request failed (${res.status})`);
     if (/cannot post/i.test(message)) {
-      throw new Error("Payment API is not running. Start the MoventraX API on port 4000 and try Book & Pay again.");
+      throw new Error("Payment API is not running. Start the Helloeveez API on port 4000 and try Book & Pay again.");
     }
     throw new Error(message);
   }
@@ -37,6 +37,24 @@ export async function fetchPublicPlans(): Promise<PublicPlan[]> {
   } catch {
     return FALLBACK_PLANS;
   }
+}
+
+export async function createWebsiteBooking(body: {
+  fullName: string;
+  phone: string;
+  email: string;
+  city?: string;
+  bookingType?: string;
+  startDate?: string;
+  vehiclePreference?: string;
+  notes?: string;
+  planId?: string;
+  planName?: string;
+}) {
+  return publicFetch("/public/bookings", {
+    method: "POST",
+    body: JSON.stringify(body),
+  }) as Promise<{ id: string; status: string; estimatedAmount?: number; message: string }>;
 }
 
 export async function startPayuCheckout(body: {

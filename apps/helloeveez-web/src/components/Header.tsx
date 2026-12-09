@@ -49,6 +49,9 @@ export function Header() {
           <a href={`tel:${SITE.phoneTel}`} className="hidden items-center rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-white lg:inline-flex">
             {SITE.phoneDisplay}
           </a>
+          <Link href="/app" className="hidden text-sm font-semibold text-green-900 lg:inline">
+            Get the app
+          </Link>
           <Link href="/book" className="rounded-full bg-green-950 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">
             Book EV
           </Link>
@@ -66,6 +69,9 @@ export function Header() {
           ))}
           <Link href="/cart" className="block py-1" onClick={() => setOpen(false)}>
             Cart
+          </Link>
+          <Link href="/app" className="block py-1 font-semibold" onClick={() => setOpen(false)}>
+            Get the app
           </Link>
         </div>
       ) : null}

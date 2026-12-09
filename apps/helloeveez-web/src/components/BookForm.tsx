@@ -2,8 +2,9 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { fetchPublicPlans, startPayuCheckout } from "@/lib/api";
+import { createWebsiteBooking, fetchPublicPlans } from "@/lib/api";
 import { SupportLinks } from "@/components/SupportLinks";
+import { UpiPay } from "@/components/UpiPay";
 import { FALLBACK_PLANS, PublicPlan, SITE } from "@/lib/site";
 
 function bookingTypeFromPlan(plan: PublicPlan | undefined) {
@@ -27,6 +28,7 @@ function BookFormFields() {
   const preset = search.get("plan") || "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [paid, setPaid] = useState<{ amount: number; name: string } | null>(null);
   const [plans, setPlans] = useState<PublicPlan[]>(FALLBACK_PLANS);
   const [planId, setPlanId] = useState(preset);
 
@@ -50,9 +52,9 @@ function BookFormFields() {
     }
     setLoading(true);
     try {
-      const result = await startPayuCheckout({
-        kind: "rental",
-        fullName: String(form.get("fullName") || ""),
+      const fullName = String(form.get("fullName") || "");
+      await createWebsiteBooking({
+        fullName,
         phone: String(form.get("phone") || ""),
         email: String(form.get("email") || ""),
         city: String(form.get("city") || SITE.city) || undefined,
@@ -62,14 +64,23 @@ function BookFormFields() {
         startDate: String(form.get("startDate") || "") || undefined,
         vehiclePreference: String(form.get("vehiclePreference") || "") || undefined,
         notes: String(form.get("notes") || "") || undefined,
-        amount: selected?.charges,
-      });
-      if (!result.checkoutUrl) throw new Error("PayU did not return a payment page");
-      window.location.href = result.checkoutUrl;
+      }).catch(() => null);
+      setPaid({ amount: selected?.charges || 0, name: selected?.name || "helloeveez rental" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start PayU checkout");
+      setError(err instanceof Error ? err.message : "Could not start booking");
+    } finally {
       setLoading(false);
     }
+  }
+
+  if (paid) {
+    return (
+      <div className="grid gap-4">
+        <p className="text-sm font-semibold text-green-800">Booking received. Pay with UPI to confirm.</p>
+        <UpiPay amount={paid.amount} note={paid.name} />
+        <SupportLinks />
+      </div>
+    );
   }
 
   return (
@@ -118,9 +129,9 @@ function BookFormFields() {
         <textarea name="notes" rows={3} className="rounded-xl border border-slate-200 px-3 py-2" />
       </label>
       {error ? <p className="md:col-span-2 text-sm text-red-600">{error}</p> : null}
-      <p className="md:col-span-2 text-sm font-semibold text-green-900">Payment: PayU only</p>
+      <p className="md:col-span-2 text-sm font-semibold text-green-900">Payment: UPI to {SITE.upiId}</p>
       <button disabled={loading || !payable} className="btn-green md:col-span-2 justify-center disabled:opacity-60">
-        {loading ? "Opening payment…" : payable ? `Book & Pay${selected?.charges ? ` · ₹${selected.charges.toLocaleString("en-IN")}` : ""}` : "Contact us for this plan"}
+        {loading ? "Preparing UPI…" : payable ? `Book & Pay${selected?.charges ? ` · ₹${selected.charges.toLocaleString("en-IN")}` : ""}` : "Contact us for this plan"}
       </button>
       <SupportLinks className="md:col-span-2" />
     </form>

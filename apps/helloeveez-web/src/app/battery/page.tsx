@@ -51,7 +51,7 @@ export default function BatteryPage() {
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2">
         <div>
           <h2 className="text-3xl font-bold">Ask about your own vehicle</h2>
-          <p className="mt-3 text-slate-600">For questions, WhatsApp, call or Contact us. Rentals and store checkout use PayU.</p>
+          <p className="mt-3 text-slate-600">For questions, WhatsApp, call or Contact us. Rentals and store checkout use UPI.</p>
         </div>
         <WhatsAppForm
           topic="battery subscription"

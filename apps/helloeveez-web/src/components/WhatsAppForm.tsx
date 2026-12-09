@@ -30,7 +30,7 @@ export function WhatsAppForm({
       ))}
       <textarea name="Details" rows={3} placeholder="Tell helloeveez what you need" className="rounded-xl border px-3 py-2" />
       <button className="btn-green justify-center">Ask on WhatsApp</button>
-      <p className="text-xs text-slate-500">For queries only. Rentals and store checkout use PayU. {SITE.city} only.</p>
+      <p className="text-xs text-slate-500">For queries only. Rentals and store checkout use UPI. {SITE.city} only.</p>
     </form>
   );
 }
