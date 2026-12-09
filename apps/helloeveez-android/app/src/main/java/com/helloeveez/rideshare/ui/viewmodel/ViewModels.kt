@@ -292,7 +292,7 @@ class RiderAppViewModel @Inject constructor(
     }
     fun pay(method: String) = launch {
         api.pay(PayRequest(method))
-        _state.value = _state.value.copy(message = "Payment recorded ($method)")
+        _state.value = _state.value.copy(message = "Payment recorded. WhatsApp confirmation sent to your number.")
         refreshPay()
     }
     fun reportBreakdown(issue: String, description: String) = launch {

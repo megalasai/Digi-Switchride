@@ -179,7 +179,14 @@ struct PayView: View {
                     InfoCard(title: "Outstanding", subtitle: "₹\(Int(home?.outstanding.amount ?? 0))", extra: "\(home?.outstanding.count ?? 0) dues")
                     InfoCard(title: "Wallet", subtitle: "₹\(Int(home?.walletBalance ?? 0))")
                     Text("Pay now").font(.headline)
-                    ForEach(methods, id: \.self) { method in
+                    Text("After UPI payment we send the booking confirmation and DigiLocker link on WhatsApp.")
+                        .font(.footnote)
+                        .foregroundStyle(AppColors.textSecondary)
+                    Button("I have paid — send WhatsApp") {
+                        Task { _ = try? await APIService.shared.pay(method: "UPI"); await load() }
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    ForEach(methods.filter { $0 != "UPI" && $0 != "QR" }, id: \.self) { method in
                         Button(method) { Task { _ = try? await APIService.shared.pay(method: method); await load() } }
                             .buttonStyle(.bordered)
                     }

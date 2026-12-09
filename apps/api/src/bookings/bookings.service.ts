@@ -16,6 +16,7 @@ import { EngagementService } from '../engagement/engagement.service';
 import { WhatsAppService } from '../engagement/whatsapp.service';
 import { PayuService } from '../payments/payu.service';
 import { readSecret } from '../config/secrets';
+import { findByEitherId } from '../common/mongo-id';
 
 @Injectable()
 export class BookingsService {
@@ -184,6 +185,8 @@ export class BookingsService {
         customerName: fullName,
         customerPhone: phone,
       });
+      booking.verificationUrl = this.whatsapp.verificationUrl(booking._id.toString());
+      await booking.save();
 
       const summary = `${planLabel || bookingType} EV booking from ${fullName} (${phone})`;
       try {
@@ -217,9 +220,58 @@ export class BookingsService {
         status: booking.status,
         bookingType: booking.bookingType,
         estimatedAmount: booking.estimatedAmount,
-        message: 'Booking received. Book & Pay to confirm.',
+        verificationUrl: booking.verificationUrl,
+        message: 'Booking received. Pay with UPI to confirm.',
       };
     });
+  }
+
+  async confirmWebsitePaid(bookingId: string, phone: string) {
+    const booking = await findByEitherId(this.bookingModel, bookingId);
+    if (!booking) throw new NotFoundException('Booking not found');
+    const expected = normalizeIndiaPhone(booking.customerPhone || '');
+    const given = normalizeIndiaPhone(phone);
+    if (!expected || expected !== given) {
+      throw new BadRequestException('Phone number does not match this booking');
+    }
+    if (booking.status === 'Draft') booking.status = 'Confirmed';
+    const vehicle =
+      booking.vehicleId && booking.vehicleId !== 'unassigned'
+        ? await findByEitherId(this.vehicleModel, booking.vehicleId)
+        : null;
+    const pickupAt = booking.startTime || new Date();
+    const returnAt = booking.endTime || this.whatsapp.addRentalPeriod(pickupAt, booking.bookingType);
+    const verificationUrl = booking.verificationUrl || this.whatsapp.verificationUrl(booking._id.toString());
+    booking.verificationUrl = verificationUrl;
+    const alreadySent = Boolean(booking.confirmationWhatsAppSentAt);
+    const sent = alreadySent
+      ? true
+      : (
+          await this.whatsapp.notifyBookingConfirmed({
+            riderPhone: given,
+            tenantId: currentTenantId() || undefined,
+            vehicleModel:
+              vehicle?.model ||
+              booking.notes?.match(/Vehicle:\s*([^·]+)/)?.[1]?.trim() ||
+              booking.notes?.match(/Plan:\s*([^·]+)/)?.[1]?.trim() ||
+              'Vehicle',
+            registrationNumber: vehicle?.registrationNumber || '',
+            pickupAt,
+            returnAt,
+            verificationUrl,
+          })
+        ).sent;
+    if (!alreadySent) booking.confirmationWhatsAppSentAt = new Date();
+    await booking.save();
+    return {
+      id: booking._id.toString(),
+      status: booking.status,
+      whatsappSent: sent,
+      verificationUrl,
+      message: sent
+        ? 'Payment recorded. A WhatsApp confirmation was sent to your number.'
+        : 'Payment recorded. WhatsApp could not be sent yet; our team will follow up.',
+    };
   }
 
   async createPublicPayuCheckout(data: {

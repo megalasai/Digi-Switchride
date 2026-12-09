@@ -30,7 +30,7 @@ function CartInner() {
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [upi, setUpi] = useState<{ amount: number; note: string } | null>(null);
+  const [upi, setUpi] = useState<{ amount: number; note: string; bookingId?: string; phone?: string } | null>(null);
 
   useEffect(() => {
     const buy = search.get("buy") || "";
@@ -66,7 +66,7 @@ function CartInner() {
       ]
         .filter(Boolean)
         .join(" · ");
-      await createWebsiteBooking({
+      const created = await createWebsiteBooking({
         fullName: name,
         phone,
         email,
@@ -84,7 +84,7 @@ function CartInner() {
         items: totals.items.map((row) => ({ name: row.product.name, qty: row.qty })),
       });
       localStorage.setItem("helloeveez-orders", JSON.stringify(orders));
-      setUpi({ amount: totals.total, note: "helloeveez store" });
+      setUpi({ amount: totals.total, note: "helloeveez store", bookingId: created?.id, phone });
       cart.clear();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start checkout");
@@ -97,7 +97,7 @@ function CartInner() {
     return (
       <section className="mx-auto max-w-xl px-4 py-16">
         <h1 className="mb-4 text-center text-3xl font-bold">Pay with UPI</h1>
-        <UpiPay amount={upi.amount} note={upi.note} />
+        <UpiPay amount={upi.amount} note={upi.note} bookingId={upi.bookingId} phone={upi.phone} />
         <div className="mt-6">
           <GetTheApp />
         </div>

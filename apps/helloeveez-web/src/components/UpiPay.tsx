@@ -2,10 +2,23 @@
 
 import { useState } from "react";
 import { SiteImage } from "@/components/SiteImage";
+import { confirmWebsitePayment } from "@/lib/api";
 import { SITE, upiPayHref } from "@/lib/site";
 
-export function UpiPay({ amount, note }: { amount?: number; note?: string }) {
+export function UpiPay({
+  amount,
+  note,
+  bookingId,
+  phone,
+}: {
+  amount?: number;
+  note?: string;
+  bookingId?: string;
+  phone?: string;
+}) {
   const [copied, setCopied] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmMsg, setConfirmMsg] = useState("");
   const payHref = upiPayHref(amount, note);
 
   async function copyId() {
@@ -36,6 +49,32 @@ export function UpiPay({ amount, note }: { amount?: number; note?: string }) {
           Open UPI app
         </a>
       </div>
+      {bookingId && phone ? (
+        <div className="grid gap-2">
+          <button
+            type="button"
+            disabled={confirming}
+            onClick={async () => {
+              setConfirming(true);
+              setConfirmMsg("");
+              try {
+                const result = await confirmWebsitePayment(bookingId, phone);
+                setConfirmMsg(result.message);
+              } catch (err) {
+                setConfirmMsg(err instanceof Error ? err.message : "Could not send WhatsApp");
+              } finally {
+                setConfirming(false);
+              }
+            }}
+            className="rounded-full bg-green-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {confirming ? "Sending WhatsApp…" : "I have paid — send WhatsApp"}
+          </button>
+          {confirmMsg ? <p className="text-sm text-green-800">{confirmMsg}</p> : (
+            <p className="text-xs text-slate-500">After you pay, tap this so we send the booking confirmation on WhatsApp.</p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { PaymentsModule } from '../payments/payments.module';
 import { SupportModule } from '../support/support.module';
 import { Customer, CustomerSchema } from '../schemas/customer.schema';
 import { Vehicle, VehicleSchema } from '../schemas/fleet.schema';
-import { Payment, PaymentSchema } from '../schemas/booking.schema';
+import { Booking, BookingSchema, Payment, PaymentSchema } from '../schemas/booking.schema';
 import { RentalPlan, RentalPlanSchema, WalletTransaction, WalletTransactionSchema } from '../schemas/rental.schema';
 import { RiderAppController } from './rider.controller';
 import { RiderAppService } from './rider.service';
@@ -27,6 +27,7 @@ import { RiderAppService } from './rider.service';
       { name: Customer.name, schema: CustomerSchema },
       { name: Vehicle.name, schema: VehicleSchema },
       { name: Payment.name, schema: PaymentSchema },
+      { name: Booking.name, schema: BookingSchema },
       { name: RentalPlan.name, schema: RentalPlanSchema },
       { name: WalletTransaction.name, schema: WalletTransactionSchema },
     ]),

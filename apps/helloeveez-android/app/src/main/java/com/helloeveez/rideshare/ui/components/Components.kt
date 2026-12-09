@@ -267,7 +267,12 @@ fun UpiPayCard(amount: Double? = null, note: String? = null, onPaid: (() -> Unit
                 ) { Text("Open UPI app") }
             }
             if (onPaid != null) {
-                TextButton(onClick = onPaid) { Text("I have paid") }
+                TextButton(onClick = onPaid) { Text("I have paid — send WhatsApp") }
+                Text(
+                    "We will send your booking confirmation and DigiLocker link on WhatsApp.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                )
             }
         }
     }

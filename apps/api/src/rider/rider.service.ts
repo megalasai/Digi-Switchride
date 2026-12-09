@@ -3,7 +3,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Customer, CustomerDocument } from '../schemas/customer.schema';
 import { Vehicle, VehicleDocument } from '../schemas/fleet.schema';
-import { Payment, PaymentDocument } from '../schemas/booking.schema';
+import { Booking, BookingDocument, Payment, PaymentDocument } from '../schemas/booking.schema';
+import { WhatsAppService } from '../engagement/whatsapp.service';
 import { RentalPlan, RentalPlanDocument, WalletTransaction, WalletTransactionDocument } from '../schemas/rental.schema';
 import { OperationsService } from '../operations/operations.service';
 import { EngagementService } from '../engagement/engagement.service';
@@ -23,6 +24,7 @@ export class RiderAppService {
     @InjectModel(Customer.name) private customerModel: Model<CustomerDocument>,
     @InjectModel(Vehicle.name) private vehicleModel: Model<VehicleDocument>,
     @InjectModel(Payment.name) private paymentModel: Model<PaymentDocument>,
+    @InjectModel(Booking.name) private bookingModel: Model<BookingDocument>,
     @InjectModel(RentalPlan.name) private planModel: Model<RentalPlanDocument>,
     @InjectModel(WalletTransaction.name) private walletModel: Model<WalletTransactionDocument>,
     private operations: OperationsService,
@@ -34,6 +36,7 @@ export class RiderAppService {
     private riders: RidersService,
     private support: SupportService,
     private fleet: FleetService,
+    private whatsapp: WhatsAppService,
   ) {}
 
   async home(riderId: string) {
@@ -201,6 +204,7 @@ export class RiderAppService {
       });
     }
     const result = await this.paymentsSvc.payOutstanding(riderId, method);
+    await this.notifyPaymentWhatsApp(riderId).catch(() => undefined);
     if (method === 'Wallet') {
       const rider = await this.requireRider(riderId);
       await this.walletModel.create({
@@ -301,6 +305,32 @@ export class RiderAppService {
     if (!rider) throw new NotFoundException('Rider not found');
     rider.kycStatus = synced.kycStatus;
     return rider;
+  }
+
+  private async notifyPaymentWhatsApp(riderId: string) {
+    const rider = await this.requireRider(riderId);
+    const assignedId = idString(rider.assignedVehicleId);
+    const vehicle = assignedId ? await this.vehicleModel.findById(assignedId) : null;
+    const booking = await this.bookingModel
+      .findOne({ customerId: riderId, status: { $in: ['Draft', 'Confirmed', 'Active'] } })
+      .sort({ updatedAt: -1 });
+    const pickupAt = booking?.startTime || new Date();
+    const returnAt =
+      booking?.endTime || this.whatsapp.addRentalPeriod(pickupAt, booking?.bookingType || 'Monthly');
+    const verificationUrl = booking?.verificationUrl || this.whatsapp.verificationUrl(booking?._id?.toString() || riderId);
+    if (booking && !booking.verificationUrl) {
+      booking.verificationUrl = verificationUrl;
+      await booking.save();
+    }
+    await this.whatsapp.notifyBookingConfirmed({
+      riderPhone: rider.phone,
+      tenantId: (rider as { tenantId?: string }).tenantId,
+      vehicleModel: vehicle?.model || 'Vehicle',
+      registrationNumber: vehicle?.registrationNumber || '',
+      pickupAt,
+      returnAt,
+      verificationUrl,
+    });
   }
 
   private toPlan(p: RentalPlanDocument) {

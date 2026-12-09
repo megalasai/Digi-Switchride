@@ -116,7 +116,10 @@ services:
         value: "8618598683"
       - key: DIGILOCKER_VERIFICATION_URL
         scope: RUN_TIME
-        value: "https://digilocker.gov.in"
+        value: "https://api.vendor.velosta.com/fill"
+      - key: DIGILOCKER_FILL_BASE_URL
+        scope: RUN_TIME
+        value: "https://api.vendor.velosta.com/fill"
       - key: PUBLIC_APP_URL
         scope: RUN_TIME
         value: "https://fleetel-switchride-pmxt5.ondigitalocean.app"

@@ -49,6 +49,12 @@ export class Booking {
 
   @Prop({ trim: true })
   customerPhone?: string;
+
+  @Prop({ trim: true })
+  verificationUrl?: string;
+
+  @Prop()
+  confirmationWhatsAppSentAt?: Date;
 }
 
 export const BookingSchema = SchemaFactory.createForClass(Booking);

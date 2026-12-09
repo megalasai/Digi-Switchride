@@ -54,7 +54,14 @@ export async function createWebsiteBooking(body: {
   return publicFetch("/public/bookings", {
     method: "POST",
     body: JSON.stringify(body),
-  }) as Promise<{ id: string; status: string; estimatedAmount?: number; message: string }>;
+  }) as Promise<{ id: string; status: string; estimatedAmount?: number; message: string; verificationUrl?: string }>;
+}
+
+export async function confirmWebsitePayment(bookingId: string, phone: string) {
+  return publicFetch(`/public/bookings/${encodeURIComponent(bookingId)}/paid`, {
+    method: "POST",
+    body: JSON.stringify({ phone }),
+  }) as Promise<{ id: string; status: string; whatsappSent: boolean; verificationUrl?: string; message: string }>;
 }
 
 export async function startPayuCheckout(body: {

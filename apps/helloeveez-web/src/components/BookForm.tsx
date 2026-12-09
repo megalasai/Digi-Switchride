@@ -29,7 +29,7 @@ function BookFormFields() {
   const preset = search.get("plan") || "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [paid, setPaid] = useState<{ amount: number; name: string } | null>(null);
+  const [paid, setPaid] = useState<{ amount: number; name: string; bookingId?: string; phone?: string } | null>(null);
   const [plans, setPlans] = useState<PublicPlan[]>(FALLBACK_PLANS);
   const [planId, setPlanId] = useState(preset);
 
@@ -54,9 +54,10 @@ function BookFormFields() {
     setLoading(true);
     try {
       const fullName = String(form.get("fullName") || "");
-      await createWebsiteBooking({
+      const phone = String(form.get("phone") || "");
+      const created = await createWebsiteBooking({
         fullName,
-        phone: String(form.get("phone") || ""),
+        phone,
         email: String(form.get("email") || ""),
         city: String(form.get("city") || SITE.city) || undefined,
         bookingType: bookingTypeFromPlan(selected),
@@ -65,8 +66,13 @@ function BookFormFields() {
         startDate: String(form.get("startDate") || "") || undefined,
         vehiclePreference: String(form.get("vehiclePreference") || "") || undefined,
         notes: String(form.get("notes") || "") || undefined,
-      }).catch(() => null);
-      setPaid({ amount: selected?.charges || 0, name: selected?.name || "helloeveez rental" });
+      });
+      setPaid({
+        amount: selected?.charges || 0,
+        name: selected?.name || "helloeveez rental",
+        bookingId: created.id,
+        phone,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start booking");
     } finally {
@@ -78,7 +84,7 @@ function BookFormFields() {
     return (
       <div className="grid gap-4">
         <p className="text-sm font-semibold text-green-800">Booking received. Pay with UPI to confirm.</p>
-        <UpiPay amount={paid.amount} note={paid.name} />
+        <UpiPay amount={paid.amount} note={paid.name} bookingId={paid.bookingId} phone={paid.phone} />
         <GetTheApp />
         <SupportLinks />
       </div>

@@ -954,6 +954,12 @@ export class WebsiteBookingDto {
   notes?: string;
 }
 
+export class WebsiteBookingPaidDto {
+  @IsString()
+  @Matches(INDIA_MOBILE_PATTERN)
+  phone!: string;
+}
+
 export class PublicCheckoutItemDto {
   @IsString()
   @MaxLength(120)

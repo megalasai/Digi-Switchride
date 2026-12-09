@@ -5,7 +5,7 @@ import { Model } from 'mongoose';
 import { PRODUCT_NAME } from '@digi-switchride/shared';
 import { normalizeIndiaPhone } from '../common/helpers';
 import { currentTenantId } from '../common/tenant-als';
-import { TenantsService } from '../tenants/tenants.service';
+import { HELLOEVEEZ_LEGACY_SLUGS, HELLOEVEEZ_SLUG, TenantsService } from '../tenants/tenants.service';
 import { AppNotification, AppNotificationDocument } from '../schemas/engagement.schema';
 
 export type BookingConfirmedWhatsApp = {
@@ -50,7 +50,8 @@ export class WhatsAppService {
       `Regards, ${tenantName}`,
     ].join('\n');
     const extra = this.config.get<string>('WHATSAPP_ALERT_TO')?.trim();
-    const phones = [...new Set([data.riderPhone, extra].map((p) => p?.trim()).filter(Boolean) as string[])];
+    const riderTarget = data.kind === 'WebsiteBooking' ? undefined : data.riderPhone;
+    const phones = [...new Set([riderTarget, extra].map((p) => p?.trim()).filter(Boolean) as string[])];
     let sent = false;
     for (const phone of phones) {
       const ok = await this.sendText(phone, body);
@@ -80,7 +81,7 @@ export class WhatsAppService {
         registrationNumber: data.registrationNumber?.trim() || '',
         pickupAt: data.pickupAt,
         returnAt: data.returnAt,
-        verificationUrl: data.verificationUrl || this.config.get<string>('DIGILOCKER_VERIFICATION_URL') || this.defaultVerificationUrl(),
+        verificationUrl: data.verificationUrl || this.verificationUrl(data.riderPhone),
       });
       const sent = await this.sendText(data.riderPhone, body);
       await this.notificationModel.create({
@@ -172,20 +173,35 @@ export class WhatsAppService {
       .replace(',', ',');
   }
 
-  private async tenantName(tenantId?: string) {
-    if (!tenantId) return PRODUCT_NAME;
-    try {
-      const tenant = await this.tenants.findById(tenantId);
-      return tenant?.name || PRODUCT_NAME;
-    } catch {
-      return PRODUCT_NAME;
+  verificationUrl(seed?: string) {
+    const fillBase = (
+      this.config.get<string>('DIGILOCKER_FILL_BASE_URL') || 'https://api.vendor.velosta.com/fill'
+    )
+      .trim()
+      .replace(/\/$/, '');
+    const configured = this.config.get<string>('DIGILOCKER_VERIFICATION_URL')?.trim();
+    if (configured && !/digilocker\.gov\.in/i.test(configured) && !/\/fill\/?$/i.test(configured)) {
+      return configured;
     }
+    const token = (seed || Date.now().toString(36))
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(-6)
+      .toLowerCase()
+      .padStart(6, 'x');
+    return `${fillBase}/${token}`;
   }
 
-  private defaultVerificationUrl() {
-    const publicApp = this.config.get<string>('PUBLIC_APP_URL') || this.config.get<string>('CORS_ORIGIN') || '';
-    const origin = publicApp.split(',')[0]?.trim().replace(/\/$/, '');
-    return origin ? `${origin}/kyc` : 'https://digilocker.gov.in';
+  private async tenantName(tenantId?: string) {
+    try {
+      const tenant = tenantId ? await this.tenants.findById(tenantId) : null;
+      const slug = (tenant as { slug?: string } | null)?.slug || '';
+      if (!slug || slug === HELLOEVEEZ_SLUG || HELLOEVEEZ_LEGACY_SLUGS.includes(slug)) {
+        return 'helloeveez pvt ltd';
+      }
+      return tenant?.name || 'helloeveez pvt ltd';
+    } catch {
+      return 'helloeveez pvt ltd';
+    }
   }
 
   private async sendText(phone: string | undefined, body: string) {
