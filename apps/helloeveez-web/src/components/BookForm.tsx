@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createWebsiteBooking, fetchPublicPlans } from "@/lib/api";
 import { SupportLinks } from "@/components/SupportLinks";
+import { GetTheApp } from "@/components/GetTheApp";
 import { UpiPay } from "@/components/UpiPay";
 import { FALLBACK_PLANS, PublicPlan, SITE } from "@/lib/site";
 
@@ -78,6 +79,7 @@ function BookFormFields() {
       <div className="grid gap-4">
         <p className="text-sm font-semibold text-green-800">Booking received. Pay with UPI to confirm.</p>
         <UpiPay amount={paid.amount} note={paid.name} />
+        <GetTheApp />
         <SupportLinks />
       </div>
     );
@@ -85,6 +87,9 @@ function BookFormFields() {
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 rounded-3xl border border-green-100 bg-white p-6 shadow-lg shadow-green-950/5 md:grid-cols-2">
+      <div className="md:col-span-2">
+        <GetTheApp />
+      </div>
       <label className="grid gap-1 text-sm md:col-span-2">
         Available plan
         <select

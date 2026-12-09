@@ -15,6 +15,8 @@ export const SITE = {
   upiId: "helloeveezpvtltd@nyes",
   upiName: "HELLOEVEEZ PVT LTD",
   androidApk: "/app/helloeveez.apk",
+  /** App Store or TestFlight URL when published. Empty until then. */
+  iosAppUrl: (process.env.NEXT_PUBLIC_IOS_APP_URL || "").trim(),
 };
 
 export function upiPayHref(amount?: number, note?: string) {

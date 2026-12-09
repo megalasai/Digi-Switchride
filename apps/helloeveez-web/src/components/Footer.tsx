@@ -39,7 +39,9 @@ export function Footer() {
               <li><Link href="/why-ev">Why EV</Link></li>
               <li><Link href="/contact">Contact</Link></li>
               <li><Link href="/account">Account</Link></li>
-              <li><Link href="/app">Download app</Link></li>
+              <li><Link href="/app">Download Android & iOS</Link></li>
+              <li><Link href="/app#android">Android app</Link></li>
+              <li><Link href="/app#ios">iOS app</Link></li>
             </ul>
           </div>
           <div className="text-sm text-white/75">

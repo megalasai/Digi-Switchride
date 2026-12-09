@@ -9,6 +9,7 @@ import { PRODUCTS } from "@/lib/catalog";
 import { createWebsiteBooking } from "@/lib/api";
 import { SITE } from "@/lib/site";
 import { UpiPay } from "@/components/UpiPay";
+import { GetTheApp } from "@/components/GetTheApp";
 
 export default function CartPage() {
   return (
@@ -97,6 +98,9 @@ function CartInner() {
       <section className="mx-auto max-w-xl px-4 py-16">
         <h1 className="mb-4 text-center text-3xl font-bold">Pay with UPI</h1>
         <UpiPay amount={upi.amount} note={upi.note} />
+        <div className="mt-6">
+          <GetTheApp />
+        </div>
         <SupportLinks className="mt-6" />
       </section>
     );

@@ -53,7 +53,7 @@ export default function HomePage() {
                 EV store
               </Link>
               <Link href="/app" className="btn-outline">
-                Get the app
+                Android & iOS apps
               </Link>
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/book" className="btn-green">Book your EV today</Link>
-            <Link href="/app" className="btn-outline">Download the app</Link>
+            <Link href="/app" className="btn-outline">Download Android & iOS</Link>
           </div>
           <p className="mt-6 text-sm text-lime-200">Ride more • Swap faster • Earn better</p>
         </div>

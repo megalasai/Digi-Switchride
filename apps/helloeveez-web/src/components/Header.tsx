@@ -16,6 +16,7 @@ const links = [
   { href: "/service", label: "Service" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/app", label: "Apps" },
 ];
 
 export function Header() {
