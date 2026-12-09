@@ -28,30 +28,12 @@ private fun effectiveKycStatus(kyc: KycStatusResponse): String {
     return kyc.status
 }
 
-private fun brandedName(name: String?): String {
-    val n = name?.replace("-", " ")?.trim().orEmpty()
-    val lower = n.lowercase()
-    if (
-        n.isBlank() ||
-        "moventra" in lower ||
-        "fleetel" in lower ||
-        "switchride" in lower ||
-        "switch ride" in lower ||
-        "digi switch" in lower
-    ) {
-        return "Helloeveez"
-    }
-    return n
-}
-
 data class AuthState(
     val isLoading: Boolean = false,
     val isAuthenticated: Boolean = false,
     val error: String? = null,
     val productName: String = "Helloeveez",
     val optionalLogoUrl: String? = null,
-    val organizations: List<PublicTenantOption> = emptyList(),
-    val organizationsLoading: Boolean = true,
 )
 
 @HiltViewModel
@@ -71,38 +53,10 @@ class AuthViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _tenantSlug.value = apiSettings.getTenantSlug()
+            val slug = apiSettings.getTenantSlug()
+            _tenantSlug.value = slug
             _hasSession.value = tokenManager.getAccessToken() != null
             _sessionChecked.value = true
-            try {
-                val branding = api.branding()
-                val slug = _tenantSlug.value
-                val orgs = try {
-                    api.publicTenants().items
-                } catch (_: Exception) {
-                    emptyList()
-                }
-                if (orgs.isNotEmpty() && orgs.none { it.slug == slug }) {
-                    val pick = orgs.find { it.isDefault }?.slug ?: orgs.first().slug
-                    _tenantSlug.value = pick
-                    apiSettings.setTenantSlug(pick)
-                }
-                _state.value = _state.value.copy(
-                    productName = "Helloeveez",
-                    optionalLogoUrl = if (branding.hasOptionalLogo) apiSettings.brandingLogoUrl(_tenantSlug.value) else null,
-                    organizations = orgs.map { it.copy(name = brandedName(it.name)) },
-                    organizationsLoading = false,
-                )
-            } catch (_: Exception) {
-                _state.value = _state.value.copy(organizationsLoading = false)
-            }
-        }
-    }
-
-    fun updateTenantSlug(slug: String) {
-        _tenantSlug.value = slug
-        viewModelScope.launch {
-            apiSettings.setTenantSlug(slug)
             try {
                 val branding = api.branding()
                 _state.value = _state.value.copy(

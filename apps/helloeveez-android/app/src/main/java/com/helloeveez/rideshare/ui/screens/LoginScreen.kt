@@ -20,7 +20,6 @@ import com.helloeveez.rideshare.ui.theme.GradientEnd
 import com.helloeveez.rideshare.ui.theme.GradientStart
 import com.helloeveez.rideshare.ui.viewmodel.AuthViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(onAuthenticated: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) {
     var isRegister by remember { mutableStateOf(false) }
@@ -30,7 +29,6 @@ fun LoginScreen(onAuthenticated: () -> Unit, viewModel: AuthViewModel = hiltView
     var phone by remember { mutableStateOf("") }
     var usePhoneUsername by remember { mutableStateOf(true) }
     val state by viewModel.state.collectAsState()
-    val tenantSlug by viewModel.tenantSlug.collectAsState()
 
     LaunchedEffect(state.isAuthenticated) {
         if (state.isAuthenticated) onAuthenticated()
@@ -116,43 +114,6 @@ fun LoginScreen(onAuthenticated: () -> Unit, viewModel: AuthViewModel = hiltView
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                     )
-                    if (state.organizationsLoading) {
-                        Spacer(Modifier.height(12.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                            CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
-                        }
-                    } else if (state.organizations.size > 1) {
-                        Spacer(Modifier.height(16.dp))
-                        var expanded by remember { mutableStateOf(false) }
-                        val selected = state.organizations.find { it.slug == tenantSlug }
-                            ?: state.organizations.firstOrNull()
-                        ExposedDropdownMenuBox(
-                            expanded = expanded,
-                            onExpandedChange = { expanded = !expanded },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            OutlinedTextField(
-                                value = selected?.name ?: "Organization",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Organization") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                                modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                            )
-                            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                state.organizations.forEach { org ->
-                                    DropdownMenuItem(
-                                        text = { Text(org.name) },
-                                        onClick = {
-                                            viewModel.updateTenantSlug(org.slug)
-                                            expanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
                     Spacer(Modifier.height(20.dp))
                     PrimaryButton(
                         text = if (isRegister) "Create account" else "Sign in",

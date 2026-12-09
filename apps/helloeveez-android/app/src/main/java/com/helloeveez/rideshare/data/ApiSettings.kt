@@ -21,13 +21,17 @@ class ApiSettings @Inject constructor(@ApplicationContext private val context: C
     fun apiBaseUrl(): String = BuildConfig.API_BASE_URL
 
     suspend fun getTenantSlug(): String {
-        return context.apiSettingsStore.data.map { it[tenantSlugKey] }.first()
-            ?: BuildConfig.DEFAULT_TENANT_SLUG
+        val fixed = BuildConfig.DEFAULT_TENANT_SLUG.trim().lowercase().ifBlank { "helloeveez" }
+        val stored = context.apiSettingsStore.data.map { it[tenantSlugKey] }.first()
+        if (stored != fixed) {
+            context.apiSettingsStore.edit { it[tenantSlugKey] = fixed }
+        }
+        return fixed
     }
 
-    suspend fun setTenantSlug(slug: String) {
-        val value = slug.trim().lowercase().ifBlank { BuildConfig.DEFAULT_TENANT_SLUG }
-        context.apiSettingsStore.edit { it[tenantSlugKey] = value }
+    suspend fun setTenantSlug(@Suppress("UNUSED_PARAMETER") slug: String) {
+        val fixed = BuildConfig.DEFAULT_TENANT_SLUG.trim().lowercase().ifBlank { "helloeveez" }
+        context.apiSettingsStore.edit { it[tenantSlugKey] = fixed }
     }
 
     fun brandingLogoUrl(tenantSlug: String): String {
